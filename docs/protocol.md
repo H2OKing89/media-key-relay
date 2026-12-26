@@ -44,7 +44,7 @@ Error messages never include provider diagnostics or sensitive values. Other exi
 - it also exits 0, with no further output, if stdin closes while it is waiting for `license_response`. audible-rs can use this to cancel a session, for example when Audible declines the license request;
 - `SIGINT` or `SIGTERM` during a provider call ends that call: the helper sends `provider_unavailable` and exits 1. At any other time these signals end the process as usual, with no message. A `SIGINT` that was already ignored when the helper started stays ignored.
 
-Closing stdin during a provider call does not interrupt it; the helper notices when the call returns.
+Closing stdin during a provider call does not interrupt it, and the helper still writes its reply to that call. After `license_request` it then reads the end of input and exits 0; after `cached_keys`, `keys` or an error it exits as it otherwise would.
 
 A clean exit on stdin closing requires the close to fall between messages. If stdin closes partway through a message (no trailing newline), the helper sends `invalid_request` and exits 1.
 
