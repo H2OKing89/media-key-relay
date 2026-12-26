@@ -34,14 +34,17 @@ If writing to stdout fails, the helper exits without a complete error message: w
 | --- | --- |
 | `invalid_request` | A malformed, out-of-order or unexpected message from audible-rs, including a PSSH box or license that fails validation. |
 | `helper_configuration_error` | Missing or unsafe config file, bad settings, an unsupported platform, or the provider reported invalid credentials (HTTP 401). |
-| `provider_unavailable` | Network failure, timeout (including HTTP 408), a redirect (3xx; redirects are not followed), rate limiting (HTTP 429) or a provider server error (5xx). |
+| `provider_unavailable` | Network failure, timeout (including HTTP 408), a redirect (3xx; redirects are not followed), rate limiting (HTTP 429) or a provider server error (5xx). Also sent when `SIGINT` or `SIGTERM` interrupts a provider call. |
 | `provider_rejected` | The provider declined the request, including HTTP 403 and other 4xx statuses not listed above. |
 | `invalid_provider_response` | The provider's reply was malformed, ambiguous or too large. |
 
 Error messages never include provider diagnostics or sensitive values. Other exit behavior:
 
 - the helper exits 0 after sending `cached_keys` or `keys`, or when stdin closes after `check_ok`;
-- it also exits 0, with no further output, if stdin closes while it is waiting for `license_response`. audible-rs can use this to cancel a session, for example when Audible declines the license request.
+- it also exits 0, with no further output, if stdin closes while it is waiting for `license_response`. audible-rs can use this to cancel a session, for example when Audible declines the license request;
+- `SIGINT` or `SIGTERM` during a provider call ends that call: the helper sends `provider_unavailable` and exits 1. At any other time these signals end the process as usual, with no message. A `SIGINT` that was already ignored when the helper started stays ignored.
+
+Closing stdin during a provider call does not interrupt it; the helper notices when the call returns.
 
 A clean exit on stdin closing requires the close to fall between messages. If stdin closes partway through a message (no trailing newline), the helper sends `invalid_request` and exits 1.
 

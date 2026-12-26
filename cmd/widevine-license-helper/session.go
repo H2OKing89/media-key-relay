@@ -32,8 +32,9 @@ type session struct {
 }
 
 // runSession handles one session: a check, then at most one provider exchange.
-// It returns the process exit status.
-func runSession(in io.Reader, out io.Writer, opts options) int {
+// It returns the process exit status. Cancelling ctx stops a provider call that
+// is in progress; it does not interrupt reading from in.
+func runSession(ctx context.Context, in io.Reader, out io.Writer, opts options) int {
 	if opts.openDiagnostics == nil {
 		opts.openDiagnostics = openDiagnostics
 	}
@@ -43,7 +44,7 @@ func runSession(in io.Reader, out io.Writer, opts options) int {
 		return status
 	}
 	defer s.diag.close()
-	return s.handleStart()
+	return s.handleStart(ctx)
 }
 
 func (s *session) fail(code string) int {
@@ -56,6 +57,13 @@ func (s *session) failAt(stage, code string) int {
 	// Record diagnostics before the terminal frame so the bridge cannot drop them.
 	s.diag.end(diagOutcomeError, code, stage, "", time.Since(s.began))
 	return s.fail(code)
+}
+
+// interrupted ends a session whose provider call was cancelled. The bridge sees
+// provider_unavailable; diagnostics keep it apart from a network failure.
+func (s *session) interrupted(stage string) int {
+	s.diag.end(diagOutcomeCancelled, code(decryptlabs.ErrUnavailable), stage, "", time.Since(s.began))
+	return s.fail(code(decryptlabs.ErrUnavailable))
 }
 
 func (s *session) outputFailed(stage string) int {
@@ -122,7 +130,7 @@ func (s *session) handleCheck() (done bool, status int) {
 	return false, 0
 }
 
-func (s *session) handleStart() int {
+func (s *session) handleStart(ctx context.Context) int {
 	r, e := s.read()
 	if errors.Is(e, io.EOF) {
 		s.diag.end(diagOutcomeSetupOnly, "", "", "", time.Since(s.began))
@@ -148,8 +156,14 @@ func (s *session) handleStart() int {
 		return s.failAt(diagStageConfig, code(e))
 	}
 	called := time.Now()
-	result, e := a.Start(context.Background(), start.PSSH)
+	callCtx, release := providerCallContext(ctx)
+	result, e := a.Start(callCtx, start.PSSH)
+	interrupted := release()
 	took := time.Since(called)
+	if interrupted {
+		// Never deliver the result of a cancelled exchange.
+		e = decryptlabs.ErrUnavailable
+	}
 	// The branch comes from the validated response, not the requested cache setting.
 	branch := diagBranchChallenge
 	if e == nil && result.ChallengeB64 == "" {
@@ -161,6 +175,9 @@ func (s *session) handleStart() int {
 		e = decryptlabs.ErrResponse
 	}
 	s.diag.providerCall(diagStepGetRequest, e, a.LastHTTPStatus(), took, branch)
+	if interrupted {
+		return s.interrupted(diagStageGetRequest)
+	}
 	if e != nil {
 		return s.failAt(diagStageGetRequest, code(e))
 	}
@@ -175,10 +192,10 @@ func (s *session) handleStart() int {
 		return s.outputFailed(diagStageOutput)
 	}
 	s.diag.event(diagLicenseRequestSent)
-	return s.handleLicense(a, branch)
+	return s.handleLicense(ctx, a, branch)
 }
 
-func (s *session) handleLicense(a *decryptlabs.Adapter, branch string) int {
+func (s *session) handleLicense(ctx context.Context, a *decryptlabs.Adapter, branch string) int {
 	r, e := s.read()
 	if errors.Is(e, io.EOF) {
 		// EOF after the license request is a clean bridge cancellation.
@@ -196,12 +213,20 @@ func (s *session) handleLicense(a *decryptlabs.Adapter, branch string) int {
 	}
 	s.diag.event(diagLicenseResponseReceived)
 	called := time.Now()
-	keys, e := a.Finish(context.Background(), license.License)
+	callCtx, release := providerCallContext(ctx)
+	keys, e := a.Finish(callCtx, license.License)
+	interrupted := release()
 	took := time.Since(called)
+	if interrupted {
+		e = decryptlabs.ErrUnavailable
+	}
 	if e == nil && !validKeys(keys) {
 		e = decryptlabs.ErrResponse
 	}
 	s.diag.providerCall(diagStepDecryptResponse, e, a.LastHTTPStatus(), took, "")
+	if interrupted {
+		return s.interrupted(diagStageDecrypt)
+	}
 	if e != nil {
 		return s.failAt(diagStageDecrypt, code(e))
 	}

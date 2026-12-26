@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `SIGINT` or `SIGTERM` during a provider call now cancels the call and returns
+  `provider_unavailable`, with a `cancelled` diagnostics record, instead of
+  ending the process silently. At other times the signals behave as before.
 - **Behavior change:** provider requests now use the proxy named by `HTTPS_PROXY`,
   except for hosts in `NO_PROXY`; earlier versions always connected directly. If
   `HTTPS_PROXY` is set where audible-rs runs, check that you trust that proxy.

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
@@ -793,7 +794,7 @@ func TestDiagnosticWriteFailureMidSessionKeepsProtocol(t *testing.T) {
 			return newDiagSink(w, nil), nil
 		}
 		var out strings.Builder
-		code := runSession(strings.NewReader(input), &out, options{supported: true, providerTransport: providerTransport, openDiagnostics: openDiagnosticSink})
+		code := runSession(context.Background(), strings.NewReader(input), &out, options{supported: true, providerTransport: providerTransport, openDiagnostics: openDiagnosticSink})
 		return out.String(), code, w
 	}
 	want, wantCode, _ := transcript(-1)
@@ -821,7 +822,7 @@ func TestDiagHelperProcess(t *testing.T) {
 	if os.Getenv("DIAG_TEST_PROCESS") != "1" {
 		return
 	}
-	os.Exit(runSession(os.Stdin, os.Stdout, options{supported: true, providerTransport: installDiagProvider()}))
+	os.Exit(runSession(context.Background(), os.Stdin, os.Stdout, options{supported: true, providerTransport: installDiagProvider()}))
 }
 
 type timeoutError struct{ msg string }

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
 	"testing"
 	"time"
@@ -93,6 +95,10 @@ func installFakeProvider() http.RoundTripper {
 		fmt.Fprintln(f, r.URL.Path)
 		f.Close()
 		scenario := os.Getenv("HELPER_TEST_SCENARIO")
+		if scenario == "block" || (scenario == "block_decrypt" && calls == 2) {
+			<-r.Context().Done()
+			return nil, r.Context().Err()
+		}
 		if scenario == "unavailable" {
 			return nil, errors.New("synthetic secret provider failure")
 		}
@@ -109,7 +115,7 @@ func installFakeProvider() http.RoundTripper {
 			return nil, errors.New("invalid synthetic continuation")
 		}
 		body := `{"message":"success","message_type":"cached-keys","cached_keys":[{"kid":"00000000000000000000000000000001","key":"00000000000000000000000000000002"}]}`
-		if scenario == "fresh" || scenario == "fresh_big" {
+		if scenario == "fresh" || scenario == "fresh_big" || scenario == "block_decrypt" {
 			if calls == 1 {
 				expectedChallenge = "Y2hhbGxlbmdl"
 				body = `{"message":"success","message_type":"license-request","challenge":"Y2hhbGxlbmdl","session_id":"synthetic-session"}`
@@ -147,5 +153,8 @@ func TestHelperProcess(t *testing.T) {
 	if os.Getenv("HELPER_TEST_PROCESS") != "1" {
 		return
 	}
-	os.Exit(runSession(os.Stdin, os.Stdout, options{supported: configSupported, providerTransport: installFakeProvider()}))
+	if os.Getenv("HELPER_TEST_IGNORE_INTERRUPT") == "1" {
+		signal.Ignore(os.Interrupt)
+	}
+	os.Exit(runSession(context.Background(), os.Stdin, os.Stdout, options{supported: configSupported, providerTransport: installFakeProvider()}))
 }

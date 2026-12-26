@@ -51,9 +51,9 @@ Each line is a JSON object:
 | `event` | `session_open`, `check_ok_sent`, `start_received`, `provider_call`, `license_request_sent`, `license_response_received`, `result_ready`, `result_sent`, `session_end`. |
 | `step` | On `provider_call`: `get_request` or `decrypt_response`. |
 | `branch` | `cached_keys` or `challenge`. |
-| `outcome` | `ok` or `error`; on `session_end` also `setup_only` (input ended after `check`) or `cancelled` (input ended while waiting for `license_response`). |
+| `outcome` | `ok` or `error`; on `session_end` also `setup_only` (input ended after `check`) or `cancelled` (input ended while waiting for `license_response`, or `SIGINT` or `SIGTERM` interrupted a provider call; only the second sets `error` and `stage`). |
 | `error` | One of the [error codes](protocol.md#errors), or `stdout_failed` (a protocol frame couldn't be written). |
-| `stage` | On a failed `session_end`: `check`, `start`, `config`, `get_request`, `license_response`, `decrypt_response` or `output`. |
+| `stage` | On a failed or interrupted `session_end`: `check`, `start`, `config`, `get_request`, `license_response`, `decrypt_response` or `output`. |
 | `http_status` | On a failed `provider_call`: the provider's non-200 HTTP status, if any. Only values from 100 to 599 are recorded. |
 | `duration_ms` | On `provider_call`: time for that provider call. On `session_end`: time since the helper started reading input, which also includes any wait for `check` before the file was opened. Capped at one hour. |
 

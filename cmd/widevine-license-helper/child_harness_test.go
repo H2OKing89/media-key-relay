@@ -127,13 +127,18 @@ func (c *child) request(line string, timeout time.Duration) (map[string]any, err
 	if err := c.writeRequest(line, time.Until(deadline)); err != nil {
 		return nil, err
 	}
+	return c.reply(time.Until(deadline))
+}
+
+// reply reads one reply frame without sending a request.
+func (c *child) reply(timeout time.Duration) (map[string]any, error) {
 	type result struct {
 		line string
 		err  error
 	}
 	ch := make(chan result, 1)
 	go func() { b, e := c.out.ReadSlice('\n'); ch <- result{string(b), e} }()
-	timer := time.NewTimer(time.Until(deadline))
+	timer := time.NewTimer(timeout)
 	defer timer.Stop()
 	select {
 	case r := <-ch:
