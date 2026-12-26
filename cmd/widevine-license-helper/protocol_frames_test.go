@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/base64"
-	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -12,11 +11,7 @@ import (
 func TestLargeIndependentFrames(t *testing.T) {
 	c := newChild(t, "fresh_big", true)
 	check(c, t)
-	box := make([]byte, 550038)
-	binary.BigEndian.PutUint32(box, uint32(len(box)))
-	copy(box[4:], "pssh")
-	copy(box[12:], []byte{0xed, 0xef, 0x8b, 0xa9, 0x79, 0xd6, 0x4a, 0xce, 0xa3, 0xc8, 0x27, 0xdc, 0xd5, 0x1d, 0x21, 0xed})
-	binary.BigEndian.PutUint32(box[28:], uint32(len(box)-32))
+	box := psshBox(make([]byte, 550006))
 	start := fmt.Sprintf(`{"version":1,"message":"widevine_start","data":{"asin":"synthetic","pssh_b64":%q}}`, base64.StdEncoding.EncodeToString(box))
 	if len(start)+1 != 733467 {
 		t.Fatalf("start frame length=%d", len(start)+1)
