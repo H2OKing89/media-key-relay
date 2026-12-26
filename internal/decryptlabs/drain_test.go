@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"testing/iotest"
 )
 
 type trackedBody struct {
@@ -23,24 +24,32 @@ func (b *trackedBody) Close() error { b.closed = true; return nil }
 
 func TestNonOKBodyIsDrainedWithinBound(t *testing.T) {
 	for _, tc := range []struct {
-		name       string
-		size, want int
+		name               string
+		status, size, want int
+		readErr            error // returned after size bytes instead of EOF
+		result             error
 	}{
-		{"small", 512, 512},
-		{"at the bound", maxResponseBytes, maxResponseBytes},
-		{"over the bound", maxResponseBytes + 4096, maxResponseBytes},
+		{"small", http.StatusForbidden, 512, 512, nil, ErrRejected},
+		{"at the bound", http.StatusForbidden, maxResponseBytes, maxResponseBytes, nil, ErrRejected},
+		{"over the bound", http.StatusForbidden, maxResponseBytes + 4096, maxResponseBytes, nil, ErrRejected},
+		{"read error", http.StatusForbidden, 512, 512, io.ErrUnexpectedEOF, ErrRejected},
+		{"switching protocols", http.StatusSwitchingProtocols, 512, 0, nil, ErrUnavailable},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			body := &trackedBody{r: strings.NewReader(strings.Repeat("x", tc.size))}
+			var content io.Reader = strings.NewReader(strings.Repeat("x", tc.size))
+			if tc.readErr != nil {
+				content = io.MultiReader(content, iotest.ErrReader(tc.readErr))
+			}
+			body := &trackedBody{r: content}
 			a, err := New(Config{APIKey: "synthetic", Scheme: "ChromeCDM"}, roundTrip(func(*http.Request) (*http.Response, error) {
-				return &http.Response{StatusCode: http.StatusForbidden, Body: body, Header: make(http.Header)}, nil
+				return &http.Response{StatusCode: tc.status, Body: body, Header: make(http.Header)}, nil
 			}))
 			if err != nil {
 				t.Fatal(err)
 			}
 			var out struct{}
-			if err := a.post(context.Background(), "/get-request", struct{}{}, &out); err != ErrRejected {
-				t.Fatalf("post error %v, want %v", err, ErrRejected)
+			if err := a.post(context.Background(), "/get-request", struct{}{}, &out); err != tc.result {
+				t.Fatalf("post error %v, want %v", err, tc.result)
 			}
 			if body.read != tc.want || !body.closed {
 				t.Fatalf("read %d bytes (want %d), closed %t", body.read, tc.want, body.closed)

@@ -30,7 +30,11 @@ func (a *Adapter) post(ctx context.Context, path string, body any, out any) erro
 		a.setLastStatus(resp.StatusCode)
 		// Drain a bounded amount before closing so the connection can be
 		// reused. The status already decides the result, so read errors don't.
-		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxResponseBytes))
+		// After 101 the body is the raw connection, which neither the client
+		// timeout nor cancellation can interrupt, so it is left unread.
+		if resp.StatusCode != http.StatusSwitchingProtocols {
+			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxResponseBytes))
+		}
 		return statusError(resp.StatusCode)
 	}
 	b, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes+1))
