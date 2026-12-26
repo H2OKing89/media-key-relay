@@ -45,7 +45,7 @@ The synthetic suite runs the session in a subprocess of the Go test binary, wher
 - record, size and write-failure limits;
 - unchanged protocol output.
 
-Each run embeds per-test random synthetic secrets in provider replies, unknown fields, error bodies and headers, then checks that none reaches diagnostic files, their names or stderr. The optional seccomp wrapper denies selected socket syscalls and probes creation of a new IPv4 socket; inherited descriptors and mechanisms such as io_uring remain outside its guarantee, so it is not a complete network sandbox. The suite uses no live provider, Audible account, DNS, socket server, media, or real credentials or keys. Repository documentation checks are separate from protocol tests.
+Each run embeds per-test random synthetic secrets in provider replies, unknown fields, error bodies and headers, then checks that none reaches diagnostic files, their names or stderr. The optional seccomp wrapper denies selected socket syscalls and probes creation of a new IPv4 socket; inherited descriptors and mechanisms such as io_uring remain outside its guarantee, so it is not a complete network sandbox. The suite uses no live provider, Audible account, DNS, media, or real credentials or keys. The proxy test in `internal/decryptlabs` listens on a loopback socket as a stand-in proxy, and is skipped where listening is denied. Repository documentation checks are separate from protocol tests.
 
 ### Synthetic cross-process testing with audible-rs
 
