@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Behavior change:** provider requests now use the proxy named by `HTTPS_PROXY`,
+  except for hosts in `NO_PROXY`; earlier versions always connected directly. If
+  `HTTPS_PROXY` is set where audible-rs runs, check that you trust that proxy.
 - Add a beginner Linux setup guide and troubleshooting page, simplify the README,
   and update the release and testing references for the published alpha.
 - Record a live fresh license exchange and audible-rs decryption with the published alpha, and update the guide's test caveats.

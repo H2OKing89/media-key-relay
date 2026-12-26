@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -332,18 +333,17 @@ func TestSessionExcludesOverlappingWorkAndEndsOnInvalidFinish(t *testing.T) {
 	}
 }
 
-func TestDefaultTransportIsExplicitAndProxyFree(t *testing.T) {
-	t.Setenv("HTTPS_PROXY", "http://proxy.invalid:8080")
+func TestDefaultTransportUsesEnvironmentProxy(t *testing.T) {
 	a, err := New(Config{APIKey: "secret", Scheme: "ChromeCDM"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	tr, ok := a.client.Transport.(*http.Transport)
-	if !ok || tr == nil {
-		t.Fatal("default transport is not explicit")
+	if !ok || tr == nil || tr == http.DefaultTransport {
+		t.Fatal("default transport is not a private copy")
 	}
-	if tr.Proxy != nil {
-		t.Fatal("default transport can use a proxy")
+	if tr.Proxy == nil || reflect.ValueOf(tr.Proxy).Pointer() != reflect.ValueOf(http.ProxyFromEnvironment).Pointer() {
+		t.Fatal("default transport does not use the environment proxy")
 	}
 	if a.client.CheckRedirect == nil || a.client.CheckRedirect(nil, nil) != http.ErrUseLastResponse {
 		t.Fatal("redirects enabled")
