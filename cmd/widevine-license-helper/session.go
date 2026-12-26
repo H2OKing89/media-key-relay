@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -85,7 +84,7 @@ func (s *session) read() (request, error) {
 		return request{}, e
 	}
 	var r request
-	if !safeJSON(b) || json.Unmarshal(b, &r) != nil || r.Version != 1 || r.Message == "" || len(r.Data) == 0 || bytes.Equal(bytes.TrimSpace(r.Data), []byte("null")) || bytes.TrimSpace(r.Data)[0] != '{' {
+	if !safeJSON(b) || json.Unmarshal(b, &r) != nil || r.Version != 1 || r.Message == "" || len(r.Data) == 0 || r.Data[0] != '{' {
 		return request{}, transport.ErrInvalid
 	}
 	return r, nil
