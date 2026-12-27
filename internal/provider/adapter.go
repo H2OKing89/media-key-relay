@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -30,6 +31,17 @@ var (
 	ErrUnavailable   = errors.New("provider_unavailable")
 	ErrRejected      = errors.New("provider_rejected")
 	ErrResponse      = errors.New("invalid_provider_response")
+)
+
+// The reasons New rejects a configuration. Each matches ErrConfiguration with
+// errors.Is, so callers can name the setting without ever seeing its value.
+var (
+	ErrAPIKeyMissing   = fmt.Errorf("%w: api_key is missing", ErrConfiguration)
+	ErrAPIKeyInvalid   = fmt.Errorf("%w: api_key is unusable", ErrConfiguration)
+	ErrScheme          = fmt.Errorf("%w: scheme is unusable", ErrConfiguration)
+	ErrServiceTooLong  = fmt.Errorf("%w: service is too long", ErrConfiguration)
+	ErrCertificate     = fmt.Errorf("%w: service certificate is unusable", ErrConfiguration)
+	ErrServiceRequired = fmt.Errorf("%w: scheme requires service and certificate", ErrConfiguration)
 )
 
 type Config struct {
@@ -60,14 +72,19 @@ type session struct{ initData, challenge, id string }
 // transport, which honors HTTPS_PROXY and NO_PROXY; injection enables offline
 // fixtures. Each adapter handles a single session.
 func New(c Config, transport http.RoundTripper) (*Adapter, error) {
-	if strings.TrimSpace(c.APIKey) == "" || strings.TrimSpace(c.Scheme) == "" || len(c.APIKey) > 4096 || len(c.Scheme) > 128 || len(c.Service) > 4096 || len(c.ServiceCertificate) > maxServiceCertificateBytes || !validHeaderValue(c.APIKey) {
-		return nil, ErrConfiguration
-	}
-	if c.ServiceCertificate != "" && !validB64(c.ServiceCertificate) {
-		return nil, ErrConfiguration
-	}
-	if (c.Scheme == "L1" || c.Scheme == "L2") && (c.Service == "" || c.ServiceCertificate == "") {
-		return nil, ErrConfiguration
+	switch {
+	case strings.TrimSpace(c.APIKey) == "":
+		return nil, ErrAPIKeyMissing
+	case len(c.APIKey) > 4096 || !validHeaderValue(c.APIKey):
+		return nil, ErrAPIKeyInvalid
+	case strings.TrimSpace(c.Scheme) == "" || len(c.Scheme) > 128:
+		return nil, ErrScheme
+	case len(c.Service) > 4096:
+		return nil, ErrServiceTooLong
+	case len(c.ServiceCertificate) > maxServiceCertificateBytes || (c.ServiceCertificate != "" && !validB64(c.ServiceCertificate)):
+		return nil, ErrCertificate
+	case (c.Scheme == "L1" || c.Scheme == "L2") && (c.Service == "" || c.ServiceCertificate == ""):
+		return nil, ErrServiceRequired
 	}
 	if transport == nil {
 		transport = http.DefaultTransport.(*http.Transport).Clone()

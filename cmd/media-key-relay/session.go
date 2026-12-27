@@ -51,23 +51,23 @@ func runSession(ctx context.Context, in io.Reader, out io.Writer, opts options) 
 	return s.handleStart(ctx)
 }
 
-func (s *session) fail(code string) int {
+func (s *session) fail(p *problem) int {
 	// Exit unsuccessfully whether or not the error frame could be written.
-	_ = s.writer.WriteObject(response{Version: 1, Message: "error", ErrorCode: code})
+	_ = s.writer.WriteObject(response{Version: 1, Message: "error", ErrorCode: p.code, Error: p.message()})
 	return 1
 }
 
-func (s *session) failAt(stage, code string) int {
+func (s *session) failAt(stage string, p *problem) int {
 	// Record diagnostics before the terminal frame so the bridge cannot drop them.
-	s.diag.end(diagOutcomeError, code, stage, "", time.Since(s.began))
-	return s.fail(code)
+	s.diag.end(diagOutcomeError, p.code, stage, "", time.Since(s.began))
+	return s.fail(p)
 }
 
 // interrupted ends a session whose provider call was cancelled. The bridge sees
 // provider_unavailable; diagnostics keep it apart from a network failure.
 func (s *session) interrupted(stage string) int {
-	s.diag.end(diagOutcomeCancelled, code(provider.ErrUnavailable), stage, "", time.Since(s.began))
-	return s.fail(code(provider.ErrUnavailable))
+	s.diag.end(diagOutcomeCancelled, problemInterrupted.code, stage, "", time.Since(s.began))
+	return s.fail(problemInterrupted)
 }
 
 func (s *session) outputFailed(stage string) int {
@@ -79,7 +79,7 @@ func (s *session) outputFailed(stage string) int {
 // after its successful write.
 func (s *session) deliver(v response, branch string) int {
 	if s.writer.Validate(v) != nil {
-		return s.failAt(diagStageOutput, "invalid_provider_response")
+		return s.failAt(diagStageOutput, problemResponse)
 	}
 	s.diag.emit(diagRecord{Event: diagResultReady, Branch: branch})
 	if s.writer.WriteObject(v) != nil {
@@ -108,21 +108,21 @@ func (s *session) handleCheck() (done bool, status int) {
 		return true, 0
 	}
 	if e != nil {
-		return true, s.fail("invalid_request")
+		return true, s.fail(problemCheck)
 	}
 	var check struct {
 		API string `json:"api"`
 	}
 	if r.Message != "check" || json.Unmarshal(r.Data, &check) != nil || check.API != "widevine" {
-		return true, s.fail("invalid_request")
+		return true, s.fail(problemCheck)
 	}
 	if !s.opts.supported {
-		return true, s.fail("helper_configuration_error")
+		return true, s.fail(problemPlatform)
 	}
 	// Enabled but unusable diagnostics fail closed before configuration or provider access.
 	s.diag, e = s.opts.openDiagnostics(os.Getenv(diagnosticsEnv))
 	if e != nil {
-		return true, s.fail("helper_configuration_error")
+		return true, s.fail(problemDiagnostics)
 	}
 	s.diag.event(diagSessionOpen)
 	if s.writer.WriteObject(response{Version: 1, Message: "check_ok", Data: map[string]any{"api": "widevine", "contract": 1, "capabilities": []string{"cache"}}}) != nil {
@@ -141,23 +141,19 @@ func (s *session) handleStart(ctx context.Context) int {
 		return 0
 	}
 	if e != nil {
-		return s.failAt(diagStageStart, "invalid_request")
+		return s.failAt(diagStageStart, problemStart)
 	}
 	var start struct {
 		ASIN string `json:"asin"`
 		PSSH string `json:"pssh_b64"`
 	}
 	if r.Message != "widevine_start" || json.Unmarshal(r.Data, &start) != nil || strings.TrimSpace(start.ASIN) == "" || len(start.ASIN) > 256 || !provider.ValidPSSH(start.PSSH) {
-		return s.failAt(diagStageStart, "invalid_request")
+		return s.failAt(diagStageStart, problemStart)
 	}
 	s.diag.event(diagStartReceived)
-	cfg, e := loadConfig()
-	if e != nil {
-		return s.failAt(diagStageConfig, "helper_configuration_error")
-	}
-	a, e := provider.New(cfg, s.opts.providerTransport)
-	if e != nil {
-		return s.failAt(diagStageConfig, code(e))
+	a, p := newAdapter(os.Getenv(configEnv), s.opts.providerTransport)
+	if p != nil {
+		return s.failAt(diagStageConfig, p)
 	}
 	called := time.Now()
 	callCtx, release := providerCallContext(ctx)
@@ -183,14 +179,14 @@ func (s *session) handleStart(ctx context.Context) int {
 		return s.interrupted(diagStageGetRequest)
 	}
 	if e != nil {
-		return s.failAt(diagStageGetRequest, code(e))
+		return s.failAt(diagStageGetRequest, providerProblem(e, a.LastHTTPStatus()))
 	}
 	if branch == diagBranchCachedKeys {
 		return s.deliver(response{Version: 1, Message: "cached_keys", Data: map[string]any{"keys": result.Keys}}, branch)
 	}
 	e = s.writer.WriteObject(response{Version: 1, Message: "license_request", Data: map[string]any{"challenge_b64": result.ChallengeB64}})
 	if errors.Is(e, transport.ErrTooLong) || errors.Is(e, transport.ErrInvalid) {
-		return s.failAt(diagStageOutput, "invalid_provider_response")
+		return s.failAt(diagStageOutput, problemResponse)
 	}
 	if e != nil {
 		return s.outputFailed(diagStageOutput)
@@ -207,13 +203,13 @@ func (s *session) handleLicense(ctx context.Context, a *provider.Adapter, branch
 		return 0
 	}
 	if e != nil {
-		return s.failAt(diagStageLicense, "invalid_request")
+		return s.failAt(diagStageLicense, problemLicense)
 	}
 	var license struct {
 		License string `json:"license_b64"`
 	}
 	if r.Message != "license_response" || json.Unmarshal(r.Data, &license) != nil || !validBase64(license.License, 0) {
-		return s.failAt(diagStageLicense, "invalid_request")
+		return s.failAt(diagStageLicense, problemLicense)
 	}
 	s.diag.event(diagLicenseResponseReceived)
 	called := time.Now()
@@ -232,7 +228,7 @@ func (s *session) handleLicense(ctx context.Context, a *provider.Adapter, branch
 		return s.interrupted(diagStageDecrypt)
 	}
 	if e != nil {
-		return s.failAt(diagStageDecrypt, code(e))
+		return s.failAt(diagStageDecrypt, providerProblem(e, a.LastHTTPStatus()))
 	}
 	return s.deliver(response{Version: 1, Message: "keys", Data: map[string]any{"keys": keys}}, branch)
 }

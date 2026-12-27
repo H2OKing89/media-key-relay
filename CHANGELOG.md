@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Send a plain sentence with each error, saying what was wrong; audible-rs shows
+  it in place of the bare code. Codes are unchanged.
+- Add `check-config`, which checks the configuration file without contacting the
+  provider, and `--version` and `--help`. Other arguments now print the help and
+  exit 2 instead of being ignored.
 - Point the README, setup guide, troubleshooting page and release references at
   `v0.1.0-alpha.3`, and record the live tests made before it.
 

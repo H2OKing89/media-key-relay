@@ -60,7 +60,7 @@ func TestCancelledContextStopsProviderCall(t *testing.T) {
 				openDiagnostics:   func(string) (*diagSink, error) { return newDiagSink(&log, nil), nil },
 			})
 			lines := strings.Split(strings.TrimSpace(out.String()), "\n")
-			if status != 1 || lines[len(lines)-1] != `{"version":1,"message":"error","error_code":"provider_unavailable"}` {
+			if status != 1 || lines[len(lines)-1] != `{"version":1,"message":"error","error_code":"provider_unavailable","error":"the provider call was interrupted (provider_unavailable)"}` {
 				t.Fatalf("status %d, output %q", status, out.String())
 			}
 			// check_ok, the license request before a second call, then the error.
