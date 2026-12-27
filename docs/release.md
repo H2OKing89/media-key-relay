@@ -1,9 +1,10 @@
 # Releases
 
-The first alpha, [v0.1.0-alpha.1](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.1),
-was built and published by the [GitLab tag pipeline](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/pipelines/193).
+The latest pre-release, [v0.1.0-alpha.2](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.2),
+was built and published by the [GitLab tag pipeline](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/pipelines/1428).
 Its signed checksum list and four binaries were downloaded and verified after
-publication. There is no stable release yet; the first stable `v0.1.0` waits
+publication. [v0.1.0-alpha.1](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.1)
+was the first alpha. There is no stable release yet; the first stable `v0.1.0` waits
 for the gates below. GitLab is the source of truth and GitHub is a mirror.
 
 **Releases are published on GitLab only.** GitHub Actions is turned off for

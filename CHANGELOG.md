@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Point the README, setup guide, troubleshooting page and release references at
+  `v0.1.0-alpha.2`.
+
 ## 0.1.0-alpha.2
 
 - `SIGINT` or `SIGTERM` during a provider call now cancels the call and returns

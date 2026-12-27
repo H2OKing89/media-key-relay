@@ -1,6 +1,6 @@
 # Beginner's guide: set up the helper on Linux
 
-This guide installs the published `v0.1.0-alpha.1` helper for your own Linux user. It uses a terminal: a window where you type commands. Open your applications menu and search for **Terminal**.
+This guide installs the published `v0.1.0-alpha.2` helper for your own Linux user. It uses a terminal: a window where you type commands. Open your applications menu and search for **Terminal**.
 
 How to use the command boxes:
 
@@ -9,7 +9,7 @@ How to use the command boxes:
 - If the terminal shows a `>` prompt and waits, the paste was incomplete: press **Ctrl+C** and paste the whole box again.
 - The commands are for bash or zsh, the default on most Linux systems. If a command fails with `Unsupported use of '='` or mentions `set`, your terminal is running fish. Type `bash`, press **Enter**, and start again from step 1 in that window.
 
-**Early test version.** The helper has worked in live tests with development builds of audible-rs, both when the provider returned keys it already held and in a fresh license exchange followed by audible-rs's `--decrypt`. Those tests used one provider setup and a few titles, and the released audible-rs 0.1.0-alpha.13 tag itself has only been checked offline, so a download may still fail even if every step succeeds. If that happens, see [troubleshooting](troubleshooting.md). To undo the setup, see [Update, roll back or uninstall](#update-roll-back-or-uninstall). Details: [test evidence](test-evidence.md).
+**Early test version.** v0.1.0-alpha.2 itself has not been tested against a live provider. Earlier builds of the helper worked in live tests with development builds of audible-rs, both when the provider returned keys it already held and in a fresh license exchange followed by audible-rs's `--decrypt`. Those tests used one provider setup and a few titles, and the released audible-rs 0.1.0-alpha.13 tag itself has only been checked offline, so a download may still fail even if every step succeeds. If that happens, see [troubleshooting](troubleshooting.md). To undo the setup, see [Update, roll back or uninstall](#update-roll-back-or-uninstall). Details: [test evidence](test-evidence.md).
 
 ## What you will do
 
@@ -26,7 +26,7 @@ This guide creates or changes:
 
 | What | Where |
 | --- | --- |
-| Downloaded and verified files | `~/Downloads/widevine-helper-alpha.1/` |
+| Downloaded and verified files | `~/Downloads/widevine-helper-alpha.2/` |
 | The helper program | `~/.local/bin/widevine-license-helper` |
 | Your provider configuration (contains your API key) | `~/.config/widevine-license-helper/config.json` |
 | The audible-rs account's Widevine setting | `widevine_helper` in the audible-rs configuration |
@@ -49,7 +49,7 @@ You need:
   | Service identifier | A name for the service; required for `L1` and `L2`, may be empty for others | Your provider, for your setup |
   | Service certificate | A long base64 text | Your provider, for your setup |
 
-- **A direct connection, or a proxy you trust.** v0.1.0-alpha.1, which this guide installs, always connects directly. In later releases, if `HTTPS_PROXY` is set where you run `audible`, the helper sends its provider requests through that proxy. See [troubleshooting](troubleshooting.md#provider-and-request-errors).
+- **A direct connection, or a proxy you trust.** If `HTTPS_PROXY` (or `https_proxy`) is set where you run `audible`, the helper sends its provider requests through that proxy, unless `NO_PROXY` excludes the provider's host (v0.1.0-alpha.1 always connected directly). See [troubleshooting](troubleshooting.md#provider-and-request-errors).
 - **Internet access and these programs:** `curl`, `openssl`, `sha256sum`, `install` and `nano`. To install them:
   - Debian, Ubuntu or Raspberry Pi OS: `sudo apt update && sudo apt install curl openssl nano`
   - Fedora: `sudo dnf install curl openssl nano`
@@ -117,19 +117,19 @@ Keep using the **same terminal window** for steps 1 to 4. The window remembers `
 
 ## 2. Download the files
 
-> Opened a new terminal since step 1? First run `cd "$HOME/Downloads/widevine-helper-alpha.1"` (if the folder exists) and your `FILE=` line from step 1 again.
+> Opened a new terminal since step 1? First run `cd "$HOME/Downloads/widevine-helper-alpha.2"` (if the folder exists) and your `FILE=` line from step 1 again.
 
 The following commands create an empty folder under your Downloads folder, then download the selected program, its signed checksum list, the signature, build information, and the public verification key. They do not ask for your provider details.
 
 ```sh
-mkdir -p "$HOME/Downloads/widevine-helper-alpha.1"
-cd "$HOME/Downloads/widevine-helper-alpha.1"
-BASE='https://gitlab.qking.dev/api/v4/projects/6/packages/generic/release-assets/v0.1.0-alpha.1'
+mkdir -p "$HOME/Downloads/widevine-helper-alpha.2"
+cd "$HOME/Downloads/widevine-helper-alpha.2"
+BASE='https://gitlab.qking.dev/api/v4/projects/6/packages/generic/release-assets/v0.1.0-alpha.2'
 curl -fL --proto '=https' --retry 3 -o "$FILE" "$BASE/$FILE" &&
 curl -fL --proto '=https' --retry 3 -o SHA256SUMS "$BASE/SHA256SUMS" &&
 curl -fL --proto '=https' --retry 3 -o SHA256SUMS.sig "$BASE/SHA256SUMS.sig" &&
 curl -fL --proto '=https' --retry 3 -o BUILDINFO.txt "$BASE/BUILDINFO.txt" &&
-curl -fL --proto '=https' --retry 3 -o release-signing-public.pub 'https://gitlab.qking.dev/api/v4/projects/6/repository/files/release-signing-public.pub/raw?ref=5124bad29a791f7308bfd09f3e4d3c43a2efcfa8' &&
+curl -fL --proto '=https' --retry 3 -o release-signing-public.pub 'https://gitlab.qking.dev/api/v4/projects/6/repository/files/release-signing-public.pub/raw?ref=5e38daebfca2782a767b463ed62173fe21c6704e' &&
 echo 'DOWNLOADS OK' || echo 'STOP: a download failed'
 ls -1
 ```
@@ -144,19 +144,19 @@ release-signing-public.pub
 widevine-license-helper-linux-amd64
 ```
 
-If you see `STOP`, do not install anything; see [download troubleshooting](troubleshooting.md#download-problems). The [release page](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.1) lists the same files.
+If you see `STOP`, do not install anything; see [download troubleshooting](troubleshooting.md#download-problems). The [release page](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.2) lists the same files, except the public key, which comes from the repository.
 
 ## 3. Verify the download
 
-> Opened a new terminal? First run `cd "$HOME/Downloads/widevine-helper-alpha.1"` and your `FILE=` line from step 1 again.
+> Opened a new terminal? First run `cd "$HOME/Downloads/widevine-helper-alpha.2"` and your `FILE=` line from step 1 again.
 
-These checks confirm that the files were signed with the project's release key, that your download matches the signed checksum list, and that the files belong to `v0.1.0-alpha.1`. Run:
+These checks confirm that the files were signed with the project's release key, that your download matches the signed checksum list, and that the files belong to `v0.1.0-alpha.2`. Run:
 
 ```sh
 if [ "$(openssl pkey -pubin -in release-signing-public.pub -outform DER | sha256sum | cut -d' ' -f1)" = 29b53b9b33c1e07c84c5e960eea7aa126c2a5ee5c957a6cdace620d687b1bc57 ]; then echo 'FINGERPRINT OK'; else echo 'STOP: fingerprint differs'; fi
 openssl dgst -sha256 -verify release-signing-public.pub -signature SHA256SUMS.sig SHA256SUMS && echo 'SIGNATURE OK' || echo 'STOP: signature failed'
 if [ -n "$FILE" ] && [ "$(grep -cE "  ($FILE|BUILDINFO\.txt)\$" SHA256SUMS)" -eq 2 ] && grep -E "  ($FILE|BUILDINFO\.txt)\$" SHA256SUMS | sha256sum -c -; then echo 'CHECKSUMS OK'; else echo 'STOP: checksum check failed'; fi
-if grep -qFx 'tag=v0.1.0-alpha.1' BUILDINFO.txt && grep -qFx 'commit=5124bad29a791f7308bfd09f3e4d3c43a2efcfa8' BUILDINFO.txt; then echo 'BUILDINFO OK'; else echo 'STOP: files are not from v0.1.0-alpha.1'; fi
+if grep -qFx 'tag=v0.1.0-alpha.2' BUILDINFO.txt && grep -qFx 'commit=5e38daebfca2782a767b463ed62173fe21c6704e' BUILDINFO.txt; then echo 'BUILDINFO OK'; else echo 'STOP: files are not from v0.1.0-alpha.2'; fi
 ```
 
 You must see all four of these lines, among other output such as `Verified OK` and `: OK` lines:
@@ -175,12 +175,12 @@ What each check does:
 - **Fingerprint:** the public key must have the SHA-256 fingerprint `29b53b9b33c1e07c84c5e960eea7aa126c2a5ee5c957a6cdace620d687b1bc57`.
 - **Signature:** the checksum list was signed with that key.
 - **Checksums:** your selected program and `BUILDINFO.txt` both match the signed checksum list.
-- **Build information:** `BUILDINFO.txt` names tag `v0.1.0-alpha.1` and commit `5124bad29a791f7308bfd09f3e4d3c43a2efcfa8`. The same key signs every release, so this check stops files from a different release being passed off as this one. The file also contains `pipeline=` and `go=` lines; those are expected.
+- **Build information:** `BUILDINFO.txt` names tag `v0.1.0-alpha.2` and commit `5e38daebfca2782a767b463ed62173fe21c6704e`. The same key signs every release, so this check stops files from a different release being passed off as this one. The file also contains `pipeline=` and `go=` lines; those are expected.
 
 The key, this guide and the downloads all come from the same GitLab server. As an optional cross-check, compare the key with the GitHub mirror's copy at the same commit:
 
 ```sh
-curl -fsSL --proto '=https' 'https://raw.githubusercontent.com/H2OKing89/widevine-license-helper/5124bad29a791f7308bfd09f3e4d3c43a2efcfa8/release-signing-public.pub' | cmp - release-signing-public.pub && echo 'MIRROR KEY MATCHES' || echo 'STOP: mirror key differs or could not be fetched'
+curl -fsSL --proto '=https' 'https://raw.githubusercontent.com/H2OKing89/widevine-license-helper/5e38daebfca2782a767b463ed62173fe21c6704e/release-signing-public.pub' | cmp - release-signing-public.pub && echo 'MIRROR KEY MATCHES' || echo 'STOP: mirror key differs or could not be fetched'
 ```
 
 If you run this check and see `STOP`, do not install. If `curl` printed a network or HTTP error, try again later; otherwise [ask for help](troubleshooting.md#asking-for-help-safely).
@@ -194,7 +194,7 @@ The mirror is copied automatically from GitLab, so this catches a download tampe
 Install the verified program into your personal program folder:
 
 ```sh
-SRC="$HOME/Downloads/widevine-helper-alpha.1/$FILE"
+SRC="$HOME/Downloads/widevine-helper-alpha.2/$FILE"
 mkdir -p "$HOME/.local/bin"
 if [ -z "$FILE" ] || [ ! -f "$SRC" ]; then
   echo 'STOP: FILE is empty or the download is missing; repeat steps 1-3 in this window.'
@@ -210,7 +210,7 @@ You should see `INSTALLED OK`. If you see that a helper already exists, do not r
 Confirm that the installed program is the one you verified:
 
 ```sh
-EXPECTED=$(awk -v f="$FILE" '$2 == f {print $1}' "$HOME/Downloads/widevine-helper-alpha.1/SHA256SUMS")
+EXPECTED=$(awk -v f="$FILE" '$2 == f {print $1}' "$HOME/Downloads/widevine-helper-alpha.2/SHA256SUMS")
 ACTUAL=$(sha256sum "$HOME/.local/bin/widevine-license-helper" | cut -d' ' -f1)
 if [ -n "$EXPECTED" ] && [ "$EXPECTED" = "$ACTUAL" ]; then echo 'INSTALLED FILE OK'; else echo 'STOP: installed file does not match the verified download'; fi
 ```
@@ -335,7 +335,9 @@ The helper is installed and registered. audible-rs starts it whenever a download
 
 **Which release is installed?** The helper has no version command. Run `sha256sum "$HOME/.local/bin/widevine-license-helper"` and compare the result with the lines in that release's `SHA256SUMS`.
 
-**Update:** for a newer release, repeat steps 1 to 3 in a new, empty folder, using that release's guide for the file names and expected values. If step 4 sent you here for this same release, you have already done steps 1 to 3: run `cd "$HOME/Downloads/widevine-helper-alpha.1"`. Then, in the same terminal and in that folder, run:
+**Upgrading from v0.1.0-alpha.1?** Follow steps 1 to 3 of this guide, then run the two command boxes under **Update**, in the next paragraph. Your `config.json` and the audible-rs registration stay as they are. Two things behave differently: the new helper uses `HTTPS_PROXY` (or `https_proxy`) if it is set where you run `audible` and `NO_PROXY` does not exclude the provider's host, while v0.1.0-alpha.1 always connected directly; and `SIGINT` or `SIGTERM` sent to the helper during a provider call now makes it report `provider_unavailable`.
+
+**Update:** for a newer release, repeat steps 1 to 3 in a new, empty folder, using that release's guide for the file names and expected values. If step 4 sent you here for this same release, you have already done steps 1 to 3: run `cd "$HOME/Downloads/widevine-helper-alpha.2"`. Then, in the same terminal and in that folder, run:
 
 ```sh
 H="$HOME/.local/bin/widevine-license-helper"
@@ -384,7 +386,7 @@ rm -f "$HOME/.local/bin/widevine-license-helper" "$HOME/.local/bin/widevine-lice
 
 If you created `android-helper` in step 0 only for this helper, `audible account logout --account android-helper` deregisters that device with Amazon and deletes the account from audible-rs. `audible account remove` does not deregister the device.
 
-Optionally delete `~/.config/widevine-license-helper/config.json`, which contains your API key, and the `~/Downloads/widevine-helper-alpha.1` folder.
+Optionally delete `~/.config/widevine-license-helper/config.json`, which contains your API key, and the `~/Downloads/widevine-helper-alpha.2` folder (and `widevine-helper-alpha.1`, if you have it).
 
 ## Glossary
 
