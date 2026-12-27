@@ -1,6 +1,6 @@
 # Test evidence
 
-The entries below were recorded before the project was renamed from Widevine License Helper to Media Key Relay; "helper" means this program.
+The entries below, except the one for `v0.1.0-alpha.3`, were recorded before the project was renamed from Widevine License Helper to Media Key Relay; "helper" means this program.
 
 Live and synthetic evidence are kept separate here. Neither alone establishes everything; the gaps are listed.
 
@@ -62,6 +62,15 @@ On December 19, 2026, the published `v0.1.0-alpha.1` Linux amd64 binary (verifie
 - audible-rs decrypted the 880 MB `.cenc` file with aaxclean-cli into an 827 MB `.m4b`. ffprobe reported one AAC stream with a duration of 104,195 seconds, matching the library's runtime, and a 60-second decode from one hour in completed without errors. The `.wvkey` sidecar was created with mode 600.
 
 Limits: one title, one provider setup and one scheme. The audible-rs build was not the `v0.1.0-alpha.13` tag itself. The ffmpeg decrypt backend, a full decode, playback on other devices, chapters and cover art were not checked.
+
+## Live tests before v0.1.0-alpha.3
+
+On December 27, 2026 (UTC), a Linux amd64 build of the changes released as `v0.1.0-alpha.3`, made before they were committed, was used with audible-rs `0.1.0-alpha.13+gb41076e` to download and decrypt two US titles with `--widevine --spatial --decrypt`.
+
+- Helper diagnostics recorded the provider's `cached_keys` branch both times, including once with `get_cached_keys` set to `false`; the setting for the other run was not recorded. No fresh license exchange ran.
+- ffprobe reported E-AC-3 with Dolby Atmos in 6 channels. 60-second decodes from the start, middle and end of each file completed without errors.
+
+Limits: two titles and one provider setup. The published `v0.1.0-alpha.3` files were not run against the provider, and Atmos playback on a receiver was not checked.
 
 ## Alpha 13 setup check
 

@@ -4,7 +4,7 @@ Media Key Relay is a small program that works with [audible-rs](https://github.c
 
 The project was previously called **Widevine License Helper**. `v0.1.0-alpha.1` and `v0.1.0-alpha.2` were published under that name, so their download files are named `widevine-license-helper-*`. If you set one up, see [Moving from the old name](docs/getting-started.md#moving-from-the-old-name).
 
-**Current release: [v0.1.0-alpha.2](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.2).** This is an early test release, and it has not itself been tested against a live provider. Both provider paths have worked in live tests of earlier builds: a cached-key response with an audible-rs branch build, and a fresh license exchange by v0.1.0-alpha.1, including audible-rs's built-in decryption, with a development build just after audible-rs v0.1.0-alpha.13. The released alpha.13 tag itself has only been checked offline. See [test evidence](docs/test-evidence.md) for details.
+**Current release: [v0.1.0-alpha.3](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.3).** This is an early test release, and its published files have not themselves been tested against a live provider. A build of the same program code, made before release, completed two downloads with a development build of audible-rs, five commits after v0.1.0-alpha.13, using keys the provider already held. The released alpha.13 tag itself has only been checked offline. A fresh license exchange last worked in a live test of v0.1.0-alpha.1. See [test evidence](docs/test-evidence.md) for details.
 
 ## Start here
 
