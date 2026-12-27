@@ -26,7 +26,7 @@ Early alpha. Widevine helper contract 1.
 
 Windows is not supported. You also need [audible-rs](https://github.com/mkb79/audible-rs) and a Decrypt Labs API key.
 
-This is not a program you double-click. Follow the [Linux setup guide](https://gitlab.qking.dev/H2OKing/media-key-relay/-/blob/main/docs/getting-started.md), which also checks that your download is genuine (see also `docs/gitlab-release.md`).
+This is not a program you double-click. Follow the [Linux setup guide](https://gitlab.qking.dev/H2OKing/media-key-relay/-/blob/main/docs/getting-started.md), which also checks that your download is genuine (see also `docs/gitlab-release.md`). The guide follows the newest code: before you start, check that the version it downloads matches this release page.
 
 INTRO
 printf '%s\n' "$section"

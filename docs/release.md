@@ -103,7 +103,9 @@ the check and the release operation.
 4. Once the release and its files exist, open a second merge request that moves
    the documentation to the new version. It cannot be part of the tagged commit,
    because the setup guide checks that commit's hash. Search for the previous
-   version and commit (`git grep -nE 'alpha\.[0-9]+|<old commit>'`) and update:
+   version and commit (`git grep -nF -e '<old version>' -e '<old commit>'`,
+   with the version as in `0.1.0-alpha.2`; also search its short form, such as
+   `alpha.2`, which folder names use) and update:
    - the README's current release;
    - the setup guide: file names, download URL, public-key address, expected tag
      and commit, and folder names;
