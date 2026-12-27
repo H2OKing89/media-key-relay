@@ -3,9 +3,9 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/base64"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -57,13 +57,7 @@ func newDiagFixture(t *testing.T) *diagFixture {
 	f.asin = "SYNTH" + strings.ToUpper(hex.EncodeToString(add("asin_suffix", 5)))
 	f.canary = "synthetic-provider-text-" + hex.EncodeToString(add("canary_suffix", 12))
 	f.signedURL = "https://media.example.invalid/track.mp4?X-Amz-Signature=" + hex.EncodeToString(add("signature", 16))
-	data := add("pssh_data", 16)
-	box := make([]byte, 32+len(data))
-	binary.BigEndian.PutUint32(box, uint32(len(box)))
-	copy(box[4:], "pssh")
-	copy(box[12:], []byte{0xed, 0xef, 0x8b, 0xa9, 0x79, 0xd6, 0x4a, 0xce, 0xa3, 0xc8, 0x27, 0xdc, 0xd5, 0x1d, 0x21, 0xed})
-	binary.BigEndian.PutUint32(box[28:], uint32(len(data)))
-	copy(box[32:], data)
+	box := psshBox(add("pssh_data", 16))
 	f.raw["pssh"] = box
 	f.pssh = base64.StdEncoding.EncodeToString(box)
 	return f
@@ -800,7 +794,7 @@ func TestDiagnosticWriteFailureMidSessionKeepsProtocol(t *testing.T) {
 			return newDiagSink(w, nil), nil
 		}
 		var out strings.Builder
-		code := runSession(strings.NewReader(input), &out, options{supported: true, providerTransport: providerTransport, openDiagnostics: openDiagnosticSink})
+		code := runSession(context.Background(), strings.NewReader(input), &out, options{supported: true, providerTransport: providerTransport, openDiagnostics: openDiagnosticSink})
 		return out.String(), code, w
 	}
 	want, wantCode, _ := transcript(-1)
@@ -828,7 +822,7 @@ func TestDiagHelperProcess(t *testing.T) {
 	if os.Getenv("DIAG_TEST_PROCESS") != "1" {
 		return
 	}
-	os.Exit(runSession(os.Stdin, os.Stdout, options{supported: true, providerTransport: installDiagProvider()}))
+	os.Exit(runSession(context.Background(), os.Stdin, os.Stdout, options{supported: true, providerTransport: installDiagProvider()}))
 }
 
 type timeoutError struct{ msg string }

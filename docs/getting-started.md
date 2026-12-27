@@ -49,6 +49,7 @@ You need:
   | Service identifier | A name for the service; required for `L1` and `L2`, may be empty for others | Your provider, for your setup |
   | Service certificate | A long base64 text | Your provider, for your setup |
 
+- **A direct connection, or a proxy you trust.** v0.1.0-alpha.1, which this guide installs, always connects directly. In later releases, if `HTTPS_PROXY` is set where you run `audible`, the helper sends its provider requests through that proxy. See [troubleshooting](troubleshooting.md#provider-and-request-errors).
 - **Internet access and these programs:** `curl`, `openssl`, `sha256sum`, `install` and `nano`. To install them:
   - Debian, Ubuntu or Raspberry Pi OS: `sudo apt update && sudo apt install curl openssl nano`
   - Fedora: `sudo dnf install curl openssl nano`

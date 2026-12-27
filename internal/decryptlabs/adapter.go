@@ -56,8 +56,9 @@ type Adapter struct {
 }
 type session struct{ initData, challenge, id string }
 
-// New builds an adapter. A nil transport uses the standard HTTP transport;
-// injection enables offline fixtures. Each adapter handles a single session.
+// New builds an adapter. A nil transport uses a copy of the standard HTTP
+// transport, which honors HTTPS_PROXY and NO_PROXY; injection enables offline
+// fixtures. Each adapter handles a single session.
 func New(c Config, transport http.RoundTripper) (*Adapter, error) {
 	if strings.TrimSpace(c.APIKey) == "" || strings.TrimSpace(c.Scheme) == "" || len(c.APIKey) > 4096 || len(c.Scheme) > 128 || len(c.Service) > 4096 || len(c.ServiceCertificate) > maxServiceCertificateBytes || !validHeaderValue(c.APIKey) {
 		return nil, ErrConfiguration
@@ -69,7 +70,7 @@ func New(c Config, transport http.RoundTripper) (*Adapter, error) {
 		return nil, ErrConfiguration
 	}
 	if transport == nil {
-		transport = &http.Transport{ForceAttemptHTTP2: true, TLSHandshakeTimeout: 10 * time.Second, IdleConnTimeout: 90 * time.Second, MaxIdleConns: 100, ExpectContinueTimeout: time.Second}
+		transport = http.DefaultTransport.(*http.Transport).Clone()
 	}
 	return &Adapter{config: c, client: &http.Client{Transport: transport, Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
