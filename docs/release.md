@@ -76,7 +76,9 @@ attestation identifies where it was built. Neither says the code is correct.
 
 ## Cutting a pre-release
 
-1. Move the relevant "Unreleased" changelog entries under the new version.
+1. Move the relevant "Unreleased" changelog entries under a `## <version>`
+   heading (the tag without `v`). The release job publishes that section as the
+   release notes and fails without it, so say there what was and wasn't tested.
 2. Once the GitLab project, protected tag policy, runners, and release
    signing are configured and validated, tag the reviewed commit and push
    the tag to GitLab:
@@ -97,6 +99,18 @@ workflow rechecks the GitLab gate and the GitHub tag's commit immediately
 before publication, but these checks cannot make tag updates and release
 publication atomic. Tag protection is needed to prevent a tag changing between
 the check and the release operation.
+
+4. Once the release and its files exist, open a second merge request that moves
+   the documentation to the new version. It cannot be part of the tagged commit,
+   because the setup guide checks that commit's hash. Search for the previous
+   version and commit (`git grep -nF -e '<old version>' -e '<old commit>'`,
+   with the version as in `0.1.0-alpha.2`; also search its short form, such as
+   `alpha.2`, which folder names use) and update:
+   - the README's current release;
+   - the setup guide: file names, download URL, public-key address, expected tag
+     and commit, and folder names;
+   - the troubleshooting page, and the examples here and in
+     [gitlab-release.md](gitlab-release.md).
 
 ## Gates for the first stable release
 

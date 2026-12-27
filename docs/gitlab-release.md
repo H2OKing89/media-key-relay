@@ -19,8 +19,8 @@ independently verify its fingerprint through a trusted channel before use:
 
 ```sh
 openssl pkey -pubin -in release-signing-public.pub -outform DER | sha256sum
-openssl dgst -sha256 -verify release-signing-public.pub -signature SHA256SUMS.sig SHA256SUMS
-sha256sum -c SHA256SUMS
+openssl dgst -sha256 -verify release-signing-public.pub -signature SHA256SUMS.sig SHA256SUMS &&
+  sha256sum -c SHA256SUMS || echo 'STOP: verification failed'
 ```
 
 For `v0.1.0-alpha.1` and `v0.1.0-alpha.2`, the SHA-256 fingerprint of the DER-encoded public key is
@@ -28,7 +28,7 @@ For `v0.1.0-alpha.1` and `v0.1.0-alpha.2`, the SHA-256 fingerprint of the DER-en
 Confirm it independently; this document and the key are in the same repository.
 
 Run these commands with all release files in the current directory. If you
-downloaded only one binary, use `sha256sum -c --ignore-missing SHA256SUMS` and
+downloaded only one binary, add `--ignore-missing` to `sha256sum -c` and
 confirm that both your binary and `BUILDINFO.txt` show `OK`; `--ignore-missing`
 alone also passes when your binary is missing. The
 [beginner's guide](getting-started.md#3-verify-the-download) has a

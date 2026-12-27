@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.3
+
+Tested: two Dolby Atmos downloads on Linux amd64 with audible-rs
+0.1.0-alpha.13, using a build of these changes made before they were committed.
+The provider returned stored keys both times, so a fresh license exchange has
+not been run with this version. ARM and macOS builds have not been run.
+
+- Keep the standard library's logging off stderr. With `GODEBUG=http2debug` set,
+  it wrote the API key and content keys there.
+- Publish this file's section for the tag as the release notes, and pin the
+  release jobs' images by digest. The release page now says which file to
+  download, and the separate per-file `.sha256` downloads are gone.
+- Add tests for protections that had none, stop tests using your own
+  configuration or diagnostics folder, and correct several statements in the docs.
 - Rename the project from Widevine License Helper to Media Key Relay. The
   executable, its source directory and the Go module path are now
   `media-key-relay`. `v0.1.0-alpha.1` and `v0.1.0-alpha.2` keep their old file

@@ -102,3 +102,23 @@ func TestSafeConfigOpen(t *testing.T) {
 		}
 	})
 }
+
+// The config file holds the API key: any group or other permission refuses it.
+func TestConfigPermissions(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	if e := os.WriteFile(path, []byte("{}"), 0600); e != nil {
+		t.Fatal(e)
+	}
+	for _, mode := range []os.FileMode{0600, 0400, 0640, 0620, 0610, 0604, 0602, 0601} {
+		if e := os.Chmod(path, mode); e != nil {
+			t.Fatal(e)
+		}
+		f, e := openConfig(path)
+		if f != nil {
+			_ = f.Close()
+		}
+		if private := mode&0077 == 0; (e == nil) != private {
+			t.Errorf("mode %04o: %v", mode, e)
+		}
+	}
+}

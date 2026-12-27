@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"strings"
@@ -35,6 +36,9 @@ type session struct {
 // It returns the process exit status. Cancelling ctx stops a provider call that
 // is in progress; it does not interrupt reading from in.
 func runSession(ctx context.Context, in io.Reader, out io.Writer, opts options) int {
+	// The standard library logs through the default logger, and GODEBUG=http2debug
+	// makes it log the API key and provider replies. Keep them off stderr.
+	log.SetOutput(io.Discard)
 	if opts.openDiagnostics == nil {
 		opts.openDiagnostics = openDiagnostics
 	}

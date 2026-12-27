@@ -40,7 +40,7 @@ If writing to stdout fails, the relay exits without a complete error message: wi
 Error messages never include provider diagnostics or sensitive values. Other exit behavior:
 
 - the relay exits 0 after sending `cached_keys` or `keys`, or when stdin closes after `check_ok`;
-- it also exits 0, with no further output, if stdin closes while it is waiting for `license_response`. audible-rs can use this to cancel a session, for example when Audible declines the license request;
+- it also exits 0, with no further output, if stdin closes while it is waiting for `license_response`. A bridge can use this to cancel a session. audible-rs currently kills the relay instead, for example when Audible declines the license request;
 - `SIGINT` or `SIGTERM` during a provider call ends that call: the relay sends `provider_unavailable` and exits 1. At any other time these signals end the process as usual, with no message. A `SIGINT` that was already ignored when the relay started stays ignored.
 
 Closing stdin during a provider call does not interrupt it, and the relay still writes its reply to that call. After `license_request` it reads on: a complete `license_response` already queued is processed as usual, and with nothing queued it reaches the end of input and exits 0. After `cached_keys`, `keys` or an error it exits as it otherwise would.
