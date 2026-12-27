@@ -2,7 +2,7 @@
 
 Start with the [Linux setup guide](getting-started.md). If a command fails, stop at that step rather than continuing with an unverified download or placeholder configuration. Commands here use the account name `android-helper` from step 0 of the setup guide; replace it with your account's name.
 
-**Set up before the project was renamed?** Until you [move to the new names](getting-started.md#moving-from-the-old-name), your program is `widevine-license-helper` and your configuration is in `~/.config/widevine-license-helper/`. Use those in the paths below, and `~/Downloads/widevine-helper-alpha.2` (or `alpha.1`) for the download folder. Do not run the step 6 command from the guide yet, because it registers the new paths; use the old-name command at the end of [Moving from the old name](getting-started.md#moving-from-the-old-name).
+**Set up before the project was renamed?** Until you [move to the new names](getting-started.md#moving-from-the-old-name), your program is `widevine-license-helper` and your configuration is in `~/.config/widevine-license-helper/`. Use those in the paths below, and `~/Downloads/widevine-helper-alpha.2` (or `alpha.1`) for the download folder. Where this page tells you to run the step 6 command again, follow [Moving from the old name](getting-started.md#moving-from-the-old-name) instead: it installs the program under its new name before registering it. Step 6 on its own registers a program and configuration that you do not have yet.
 
 | Symptom | Section |
 | --- | --- |

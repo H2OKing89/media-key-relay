@@ -345,7 +345,7 @@ Up to and including `v0.1.0-alpha.2` this project was called **Widevine License 
    audible config get accounts.android-helper.widevine_helper
    ```
 
-   Write down each account whose command mentions `widevine-license-helper`, and any extra settings in that command, such as `WIDEVINE_HELPER_DIAGNOSTICS_DIR=`. Step 4 replaces the command, so you cannot look them up afterwards.
+   For each account whose command mentions `widevine-license-helper`, copy the whole command into a text file, with the account name. Step 4 replaces the command, so you cannot look it up afterwards, and you need it to go back.
 3. Move your configuration folder:
 
    ```sh
@@ -364,8 +364,21 @@ Up to and including `v0.1.0-alpha.2` this project was called **Widevine License 
 
    - **The new folder already exists:** if `~/.config/media-key-relay/config.json` is there and is the configuration you want, continue with the next step. If the folder is empty, run `rmdir "$HOME/.config/media-key-relay"` and run the box again. Otherwise [ask for help](troubleshooting.md#asking-for-help-safely) and delete nothing.
    - **The old folder was not found:** your configuration is somewhere else. The command you wrote down shows where, after `WIDEVINE_HELPER_CONFIG=`. Keep that path in the next step.
-4. Run the [step 6](#6-register-the-relay-with-audible-rs) command for every account you wrote down, adding any extra settings in front again.
-5. Run the two commands from step 2 again, checking every account. When none of them mentions `widevine-license-helper`, delete the old program:
+4. Register each of those accounts again, using **its own command** from step 2 with only these changes:
+
+   - At the end, the program name `widevine-license-helper` becomes `media-key-relay`.
+   - A path into the old configuration folder, such as the one after `WIDEVINE_HELPER_CONFIG=` or `WIDEVINE_HELPER_DIAGNOSTICS_DIR=`, changes to `media-key-relay` if the file or folder it names is now there. Leave paths to other places as they are.
+
+   First check whether your shell sets a diagnostics folder too: if `echo "$WIDEVINE_HELPER_DIAGNOSTICS_DIR"` prints a folder that step 3 moved, change the `export` line that sets it (for example in `~/.bashrc`) to the new path, then open a new terminal.
+
+   Put the edited command between the single quotes, replacing `<your edited command>` and, if needed, `android-helper`:
+
+   ```sh
+   audible account widevine set --account android-helper --helper '<your edited command>'
+   ```
+
+   If your old command was the guide's own, with nothing added or changed, the edited one is the same as in [step 6](#6-register-the-relay-with-audible-rs).
+5. Run the two commands from step 2 again, checking every account. What matters is the program each command runs, which is the last path in it; a configuration path that still contains the old name is fine. If a command runs a script or another name and you are not sure what that starts, find out first. When no account runs `widevine-license-helper`, delete the old program:
 
    ```sh
    rm -f "$HOME/.local/bin/widevine-license-helper" "$HOME/.local/bin/widevine-license-helper.previous"
@@ -373,11 +386,30 @@ Up to and including `v0.1.0-alpha.2` this project was called **Widevine License 
 
    You can also delete the old download folders, `~/Downloads/widevine-helper-alpha.1` and `~/Downloads/widevine-helper-alpha.2`.
 
-To go back before you delete the old program, run `mv "$HOME/.config/media-key-relay" "$HOME/.config/widevine-license-helper"`, then register the old command for every account you moved (replace `android-helper` each time, and put any extra settings in front again):
+**To go back**, which only works before you delete the old program:
 
-```sh
-audible account widevine set --account android-helper --helper 'WIDEVINE_HELPER_CONFIG="$HOME/.config/widevine-license-helper/config.json" "$HOME/.local/bin/widevine-license-helper"'
-```
+1. If step 3 printed `MOVED`, move the folder back. If it never did, skip this step: your folders are where they were.
+
+   ```sh
+   OLD="$HOME/.config/widevine-license-helper"
+   NEW="$HOME/.config/media-key-relay"
+   if [ -e "$OLD" ] || [ -L "$OLD" ]; then
+     echo 'STOP: the old folder already exists; nothing was moved'
+   elif [ ! -d "$NEW" ]; then
+     echo 'STOP: the new folder was not found; nothing was moved'
+   else
+     mv "$NEW" "$OLD" && echo 'MOVED BACK'
+   fi
+   ```
+
+   You should see `MOVED BACK`. If you see `STOP`, do not move anything by hand over an existing folder; [ask for help](troubleshooting.md#asking-for-help-safely).
+2. Register each account again with the command you copied in step 2, unchanged:
+
+   ```sh
+   audible account widevine set --account android-helper --helper '<the command you copied>'
+   ```
+
+3. If you changed an `export` line in step 4, change it back.
 
 ### Updating and removing
 
