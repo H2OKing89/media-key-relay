@@ -1,8 +1,25 @@
 # Test evidence
 
-The entries below, except the one for `v0.1.0-alpha.3`, were recorded before the project was renamed from Widevine License Helper to Media Key Relay; "helper" means this program.
+The entries below, except those for `v0.1.0-alpha.3` and `v0.1.0-alpha.4`, were recorded before the project was renamed from Widevine License Helper to Media Key Relay; "helper" means this program.
 
 Live and synthetic evidence are kept separate here. Neither alone establishes everything; the gaps are listed.
+
+## Published alpha.4
+
+GitLab built and published `v0.1.0-alpha.4` from commit
+`e525da608fb4c901103b37a3c8d0070d15f628d7` in
+[pipeline 1601](https://gitlab.qking.dev/H2OKing/media-key-relay/-/pipelines/1601).
+All four binaries and the build metadata were downloaded anonymously with curl
+and checked against the signed checksum list, and the signature was verified
+with the project public key. The Linux amd64 binary records that commit with
+`vcs.modified=false`.
+
+On December 27, 2026 (UTC), that downloaded Linux amd64 binary was installed and
+used with audible-rs `0.1.0-alpha.13+gb41076e` to download and decrypt one US
+title with `--widevine --decrypt`. ffmpeg decoded the file completely without
+errors. Diagnostics were off, so which provider branch ran was not recorded.
+
+No ARM or macOS runtime test was made.
 
 ## Published alpha.2
 
@@ -81,7 +98,7 @@ On December 27, 2026 (UTC), a Linux amd64 build of commit `3c0f01ef2a886439dbcd6
 - One US title downloaded and decrypted with `--widevine --spatial --decrypt`. Diagnostics recorded the `cached_keys` branch. ffprobe reported E-AC-3 with Dolby Atmos in 6 channels.
 - ffmpeg decoded both files completely without errors.
 
-Limits: two titles and one provider setup. The published `v0.1.0-alpha.4` files were not run against the provider, and Atmos playback on a receiver was not checked.
+Limits: two titles and one provider setup. These tests ran before the release was built (see [Published alpha.4](#published-alpha4) for the published file), and Atmos playback on a receiver was not checked.
 
 ## Alpha 13 setup check
 

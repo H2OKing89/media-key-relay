@@ -2,7 +2,7 @@
 
 Start with the [Linux setup guide](getting-started.md). If a command fails, stop at that step rather than continuing with an unverified download or placeholder configuration. Commands here use the account name `android-helper` from step 0 of the setup guide; replace it with your account's name.
 
-**Set up before the project was renamed?** Until you [move to the new names](getting-started.md#moving-from-the-old-name), your program is `widevine-license-helper` and your configuration is in `~/.config/widevine-license-helper/`. Use those two in the paths below for the program and configuration you already have. Downloads are different: while you are downloading and verifying the new release in order to move, use its folder, `~/Downloads/media-key-relay-alpha.3`, exactly as written below. Only for a download made under the old name use `~/Downloads/widevine-helper-alpha.2` (or `alpha.1`). Where this page tells you to run the step 6 command again, follow [Moving from the old name](getting-started.md#moving-from-the-old-name) instead: it installs the program under its new name before registering it. Step 6 on its own registers a program and configuration that you do not have yet.
+**Set up before the project was renamed?** Until you [move to the new names](getting-started.md#moving-from-the-old-name), your program is `widevine-license-helper` and your configuration is in `~/.config/widevine-license-helper/`. Use those two in the paths below for the program and configuration you already have. Downloads are different: while you are downloading and verifying the new release in order to move, use its folder, `~/Downloads/media-key-relay-alpha.4`, exactly as written below. Only for a download made under the old name use `~/Downloads/widevine-helper-alpha.2` (or `alpha.1`). Where this page tells you to run the step 6 command again, follow [Moving from the old name](getting-started.md#moving-from-the-old-name) instead: it installs the program under its new name before registering it. Step 6 on its own registers a program and configuration that you do not have yet.
 
 | Symptom | Section |
 | --- | --- |
@@ -18,22 +18,22 @@ Start with the [Linux setup guide](getting-started.md). If a command fails, stop
 
 ## Download problems
 
-Check your connection and open the [alpha release page](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.3) in a browser. The `v0.1.0-alpha.3` Linux downloads are `media-key-relay-linux-amd64` and `media-key-relay-linux-arm64`. If `curl` reports `403 Forbidden` or another error, try again later; if it persists, [ask for help](#asking-for-help-safely) with the step and the status code, without sending credentials. If you downloaded with a browser, `wget` or a script and got 403, use the `curl` commands from [step 2](getting-started.md#2-download-the-files) instead: anonymous `curl` downloads worked in the release check, while another client received 403. Do not run an incomplete download.
+Check your connection and open the [alpha release page](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.4) in a browser. The `v0.1.0-alpha.4` Linux downloads are `media-key-relay-linux-amd64` and `media-key-relay-linux-arm64`. If `curl` reports `403 Forbidden` or another error, try again later; if it persists, [ask for help](#asking-for-help-safely) with the step and the status code, without sending credentials. If you downloaded with a browser, `wget` or a script and got 403, use the `curl` commands from [step 2](getting-started.md#2-download-the-files) instead: anonymous `curl` downloads worked in the release check, while another client received 403. Do not run an incomplete download.
 
-If you opened a new terminal since step 1, `curl` reports `option -o: blank argument`: run `cd "$HOME/Downloads/media-key-relay-alpha.3"` and your `FILE=` line from step 1 again, then repeat step 2.
+If you opened a new terminal since step 1, `curl` reports `option -o: blank argument`: run `cd "$HOME/Downloads/media-key-relay-alpha.4"` and your `FILE=` line from step 1 again, then repeat step 2.
 
 ## Verification fails
 
-Run the verification commands in [step 3 of the setup guide](getting-started.md#3-verify-the-download) from the folder where you downloaded the files. If you opened a new terminal since step 1, first run `cd "$HOME/Downloads/media-key-relay-alpha.3"` and your `FILE=` line from step 1 again.
+Run the verification commands in [step 3 of the setup guide](getting-started.md#3-verify-the-download) from the folder where you downloaded the files. If you opened a new terminal since step 1, first run `cd "$HOME/Downloads/media-key-relay-alpha.4"` and your `FILE=` line from step 1 again.
 
 - **`STOP: fingerprint differs` or `STOP: signature failed`:** the key or the signature is not the project's. Do not install the file.
 - **`STOP: checksum check failed`:** your selected program or `BUILDINFO.txt` is missing, incomplete or altered. Check that `ls -1` lists your selected file name, and that `FILE` is set (`echo "$FILE"`).
-- **`STOP: files are not from v0.1.0-alpha.3`:** `BUILDINFO.txt` does not show `tag=v0.1.0-alpha.3` and `commit=11f7f9f58cf95f3b557475a242db2486d21e87f2`. These files are not this release, even though the signature verified: the same key signs every release. Check that the `BASE` line you used ends in `/release-assets/v0.1.0-alpha.3`.
+- **`STOP: files are not from v0.1.0-alpha.4`:** `BUILDINFO.txt` does not show `tag=v0.1.0-alpha.4` and `commit=e525da608fb4c901103b37a3c8d0070d15f628d7`. These files are not this release, even though the signature verified: the same key signs every release. Check that the `BASE` line you used ends in `/release-assets/v0.1.0-alpha.4`.
 
 In each case, delete the download folder and repeat steps 2 and 3 in a new, empty folder:
 
 ```sh
-rm -r "$HOME/Downloads/media-key-relay-alpha.3"
+rm -r "$HOME/Downloads/media-key-relay-alpha.4"
 ```
 
 If a check still fails, stop and do not install the file; [ask for help](#asking-for-help-safely). A checksum alone does not establish who published a file.
@@ -42,26 +42,25 @@ If a check still fails, stop and do not install the file; [ask for help](#asking
 
 - **`bash: openssl: command not found`** (or `curl`, `nano`): install the programs listed under [Before you start](getting-started.md#before-you-start).
 - **`audible: command not found`:** install [audible-rs](https://github.com/mkb79/audible-rs) and follow its setup instructions. Check that it is audible-rs rather than the separate audible-cli project.
-- **`option -o: blank argument` or `STOP: FILE is empty or the download is missing`:** the terminal has forgotten `FILE`, usually because it is a new window. Run `cd "$HOME/Downloads/media-key-relay-alpha.3"` and your `FILE=` line from step 1 again.
+- **`option -o: blank argument` or `STOP: FILE is empty or the download is missing`:** the terminal has forgotten `FILE`, usually because it is a new window. Run `cd "$HOME/Downloads/media-key-relay-alpha.4"` and your `FILE=` line from step 1 again.
 - **The relay cannot be started** (audible-rs says `the Widevine helper command could not be started` or `could not be run`): check `ls -l "$HOME/.local/bin/media-key-relay"`, repeat the [installation step](getting-started.md#4-install-the-relay), and make sure your selected download matches `uname -m`. If you moved or removed the program, run the [step 6](getting-started.md#6-register-the-relay-with-audible-rs) command again. Do not run an unverified program. A filesystem mounted with `noexec` can also prevent a program from starting; use a location where your user is allowed to run programs.
 
 ## Configuration error
 
 **When did it appear?** At step 6 your configuration file is not the cause, because the relay has not read it yet. On Linux the only cause at that step is the optional `WIDEVINE_HELPER_DIAGNOSTICS_DIR` setting, which can be in the registered command or exported in your shell (check `echo "$WIDEVINE_HELPER_DIAGNOSTICS_DIR"`). Either remove it from both (run `unset WIDEVINE_HELPER_DIAGNOSTICS_DIR`, remove any `export` line for it from files such as `~/.bashrc`, and run the step 6 command from the guide again), or make it the absolute path of an existing folder that you own, that is not a symbolic link, that has mode 700, and that holds fewer than 1024 files. See [diagnostics](diagnostics.md).
 
-If the error appears only when downloading (step 7), check the following in order. Never share your configuration values when asking for help.
+If the error appears only when downloading (step 7), the error message says what was wrong. Never share your configuration values when asking for help.
 
-1. If you set `WIDEVINE_HELPER_DIAGNOSTICS_DIR`, check it first: the relay checks it at the start of every download. The folder must still exist, be owned by you with mode 700, and hold fewer than 1024 files. Delete old diagnostic files or turn diagnostics off.
-2. The registered command contains `WIDEVINE_HELPER_CONFIG=` followed by the full path to `config.json`; there is no default location. Show it with `audible config get accounts.android-helper.widevine_helper`. To correct it, run the [step 6](getting-started.md#6-register-the-relay-with-audible-rs) command again, copied exactly; it replaces the registered command. If yours uses another configuration path or extra settings on purpose, keep those in the command you run, because copying step 6 exactly would replace them.
-3. You own the file (do not create it with `sudo`). `stat -c '%a %F' "$HOME/.config/media-key-relay/config.json"` shows `600 regular file` or `400 regular file`. Any group or other permission, even write-only, is rejected. The file must not be a symbolic link and must be at most 64 KiB.
-4. The JSON punctuation is valid: run the optional check from [step 5](getting-started.md#5-write-your-private-provider-configuration).
-5. Field names are exactly `api_key`, `scheme`, `service`, `service_certificate_b64` and `get_cached_keys`: lowercase, each used once, and no others.
-6. `scheme` is exactly one of `ChromeCDM`, `L3`, `Widevine`, `L1`, `L2`.
-7. `get_cached_keys` is `true` or `false` without quotes, or left out.
-8. The certificate is one unbroken line of standard padded base64, with no spaces or line breaks.
-9. The API key is not empty, at most 4096 characters, and has no accented letters, curly quotes or line breaks.
-10. For `L1` or `L2`, `service` is not empty. `service` is at most 4096 bytes in UTF-8 (fewer characters if it contains accented or other non-ASCII letters) and `scheme` at most 128.
-11. If everything above checks out, the provider may have rejected the key (HTTP 401), but a local check can fail with the same error. To tell them apart, turn on [diagnostics](diagnostics.md) and repeat the download. Open the file written by that download: the newest one, containing `start_received`. Ignore files whose `session_end` has `outcome` `setup_only`; those come from step 6's setup check, which never contacts the provider. In the download's file, a failed `provider_call` record with `http_status` 401 means the provider rejected the key, so check it with the provider. A missing record means something only if the file is [complete](diagnostics.md#what-happens) (sequence numbers without gaps, ending in `session_end`): then the relay stopped before contacting the provider, so recheck the items above. In an incomplete file, a missing record proves nothing; repeat the download.
+1. Check the file without contacting the provider:
+
+   ```sh
+   "$HOME/.local/bin/media-key-relay" check-config "$HOME/.config/media-key-relay/config.json" </dev/null
+   ```
+
+   A line starting `Problem:` names what to fix; [step 5](getting-started.md#5-write-your-private-provider-configuration) lists the rules for each setting. A file can pass with a `<your …>` placeholder still in it, so make sure none is left. If the command prints nothing, your relay is older than `v0.1.0-alpha.4`: [update it](getting-started.md#update-roll-back-or-uninstall).
+2. The file passes but downloads still fail with `WIDEVINE_HELPER_CONFIG is not set` or `the config file was not found`: the registered command is wrong. Show it with `audible config get accounts.android-helper.widevine_helper`. It must contain `WIDEVINE_HELPER_CONFIG=` followed by the full path to `config.json`; there is no default location. To correct it, run the [step 6](getting-started.md#6-register-the-relay-with-audible-rs) command again, copied exactly. If yours uses another configuration path or extra settings on purpose, keep those in the command you run, and give `check-config` that path.
+3. `the provider rejected the API key`: the file is well formed, but the provider did not accept `api_key` (HTTP 401). `check-config` cannot detect this. Check the key with your provider.
+4. `WIDEVINE_HELPER_DIAGNOSTICS_DIR is set but cannot be used`: the folder must exist, be owned by you with mode 700, and hold fewer than 1024 files. Delete old diagnostic files or turn [diagnostics](diagnostics.md) off.
 
 The relay does not check the folders above the file. To spot a folder other users can write to, run `namei -l "$HOME/.config/media-key-relay/config.json"`: no folder you own should show `w` in the 6th or 9th character.
 
@@ -93,7 +92,7 @@ An audible-rs account can use either a local `.wvd` CDM or a relay, not both. `a
 
 ## Messages from audible-rs
 
-Some errors come from audible-rs rather than the relay and contain no relay error code. Relay error codes appear as `the Widevine helper failed (<code>)`; look those up under [Provider and request errors](#provider-and-request-errors).
+Some errors come from audible-rs rather than the relay and contain no relay error code. Errors from the relay appear as `the Widevine helper failed: <sentence> (<code>)`, where the sentence says what was wrong; releases before `v0.1.0-alpha.4` show only `the Widevine helper failed (<code>)`. For more about a code, look those up under [Provider and request errors](#provider-and-request-errors).
 
 - **`the Widevine helper's cache holds no key for the audio track's key id … cache mismatch`:** the provider returned keys it had stored, but they do not fit this title, and the relay cannot ask for new ones in the same session. Set `"get_cached_keys": false` in `config.json` (see [step 5](getting-started.md#5-write-your-private-provider-configuration)) and run the download again. The provider can still send stored keys, so if the message repeats, [ask for help](#asking-for-help-safely).
 - **`could not be started (exit 126/127)` or `could not be run`:** audible-rs could not start the registered command; see [Command not found or permission denied](#command-not-found-or-permission-denied).
@@ -105,4 +104,4 @@ Some errors come from audible-rs rather than the relay and contain no relay erro
 
 Open an issue on the project's [GitHub issue tracker](https://github.com/H2OKing89/media-key-relay/issues). You need a GitHub account.
 
-Share the relay version (`v0.1.0-alpha.3` if you installed this release), audible-rs version, Linux distribution and processor type, the step number, and the fixed error code. Do **not** post API keys, configuration files, certificates, `.wvd` or `.wvkey` files, content keys, PSSH data, challenges, license responses, signed URLs, or raw authenticated logs. Diagnostics are [optional and off by default](diagnostics.md); review any file before sharing it. Report vulnerabilities privately as described in [SECURITY.md](../SECURITY.md).
+Share the relay version (the output of `"$HOME/.local/bin/media-key-relay" --version </dev/null`; releases before `v0.1.0-alpha.4` print nothing, so name the release you installed), audible-rs version, Linux distribution and processor type, the step number, and the fixed error code. Do **not** post API keys, configuration files, certificates, `.wvd` or `.wvkey` files, content keys, PSSH data, challenges, license responses, signed URLs, or raw authenticated logs. Diagnostics are [optional and off by default](diagnostics.md); review any file before sharing it. Report vulnerabilities privately as described in [SECURITY.md](../SECURITY.md).

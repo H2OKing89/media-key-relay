@@ -1,7 +1,7 @@
 # Releases
 
-The latest pre-release, [v0.1.0-alpha.3](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.3),
-was built and published by the [GitLab tag pipeline](https://gitlab.qking.dev/H2OKing/media-key-relay/-/pipelines/1478).
+The latest pre-release, [v0.1.0-alpha.4](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.4),
+was built and published by the [GitLab tag pipeline](https://gitlab.qking.dev/H2OKing/media-key-relay/-/pipelines/1601).
 Its signed checksum list and four binaries were downloaded and verified after
 publication. [v0.1.0-alpha.1](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.1)
 was the first alpha. There is no stable release yet; the first stable `v0.1.0` waits
@@ -111,14 +111,6 @@ the check and the release operation.
      and commit, and folder names;
    - the troubleshooting page, and the examples here and in
      [gitlab-release.md](gitlab-release.md).
-
-   For the first release with `check-config`, also use it in place of the
-   optional check in step 5 of the setup guide, shorten the configuration
-   checklist in the troubleshooting page, and ask for `--version` output when
-   someone reports a problem. Also replace "The relay has no version command" in
-   the setup guide, and the `the Widevine helper failed (<code>)` format in the
-   troubleshooting page, which now reads `the Widevine helper failed: <sentence>
-   (<code>)`.
 
 ## Gates for the first stable release
 
