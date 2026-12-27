@@ -2,7 +2,7 @@
 # release gates documented in docs/release.md have been met.
 release_build:
   stage: build
-  image: golang:1.27.5-bookworm
+  image: golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e
   variables:
     GOTOOLCHAIN: local
     GIT_DEPTH: "0"
@@ -13,6 +13,8 @@ release_build:
     - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$/ && $CI_COMMIT_REF_PROTECTED == "true"'
   script:
     - bash scripts/check_go_toolchain.sh
+    # Fail before building if this tag has no release notes.
+    - sh scripts/release_notes.sh "$CI_COMMIT_TAG" >/dev/null
     - git fetch origin "+refs/heads/${CI_DEFAULT_BRANCH}:refs/remotes/origin/${CI_DEFAULT_BRANCH}"
     - git merge-base --is-ancestor "$CI_COMMIT_SHA" "refs/remotes/origin/${CI_DEFAULT_BRANCH}"
     # The Docker executor checks out with umask 0000, so every file looks
@@ -30,7 +32,7 @@ release_build:
         case "$bin" in *.sha256) continue ;; esac
         go version -m "$bin" | grep -Eq '^[[:space:]]+build[[:space:]]+vcs\.modified=false$' || { go version -m "$bin"; echo "$bin is not a clean VCS build" >&2; exit 1; }
       done
-      (cd dist && cat ./*.sha256 > SHA256SUMS && sha256sum -c SHA256SUMS)
+      (cd dist && cat ./*.sha256 > SHA256SUMS && sha256sum -c SHA256SUMS && rm ./*.sha256)
   artifacts:
     expire_in: 1 week
     paths:
@@ -40,7 +42,7 @@ release_build:
 # token is used by glab CI auto-login; no long-lived API token is required.
 release_publish:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:v1.141.0
+  image: registry.gitlab.com/gitlab-org/cli:v1.141.0@sha256:81ed73eacd1fd9d95a5d2e2b259f915beed16a5e8d9d7a5e13f63976ec696578
   environment:
     name: release-signing
     action: access
@@ -53,7 +55,7 @@ release_publish:
     - |
       set -eu
       sh scripts/sign_release.sh
-      notes="Early alpha. Widevine helper contract 1. Changes in behavior since v0.1.0-alpha.1: provider requests now use the proxy named by HTTPS_PROXY, except for hosts in NO_PROXY (alpha.1 always connected directly), and SIGINT or SIGTERM during a provider call now returns provider_unavailable. This build has not been tested against the live provider or through a real proxy; the live tests in docs/test-evidence.md used earlier builds. macOS binaries are cross-compiled and have not been tested on a Mac. SHA256SUMS and build metadata are signed; see docs/gitlab-release.md for verification and limitations."
+      notes=$(sh scripts/release_notes.sh "$CI_COMMIT_TAG")
       glab release create "$CI_COMMIT_TAG" \
         dist/* \
         --no-update --use-package-registry --name "$CI_COMMIT_TAG" --ref "$CI_COMMIT_SHA" \

@@ -4,6 +4,7 @@ package main
 
 import "os"
 
-// Diagnostics fail closed where descriptor-relative safe creation is not
-// implemented. The relay already refuses sessions on these platforms.
+// Diagnostics are implemented on Linux only, where descriptor-relative safe
+// creation exists. Elsewhere they fail closed: with them enabled, the relay
+// refuses the session.
 func createDiagnosticFile(string) (*os.File, error) { return nil, errDiagnostics }

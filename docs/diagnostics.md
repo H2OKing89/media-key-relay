@@ -4,7 +4,7 @@ Need help getting started? Use the [Linux setup guide](getting-started.md) or
 [troubleshooting](troubleshooting.md). The reference below describes an optional
 feature; you do not need it for ordinary setup.
 
-The relay can write a small diagnostic record of each session to a private directory. It is **off by default**; with it off, nothing is written and behavior is unchanged. It never writes to stdout (reserved for the protocol) or stderr (which audible-rs discards).
+The relay can write a small diagnostic record of each session to a private directory. It works on Linux only, and is **off by default**; with it off, nothing is written and behavior is unchanged. It never writes to stdout (reserved for the protocol) or stderr (which audible-rs discards).
 
 ## Opting in
 
@@ -25,12 +25,14 @@ An unset or empty variable disables diagnostics.
 - Each relay process creates one new file, `widevine-helper-<UTC time>-<random>.jsonl`, with mode `0600`. Files are created exclusively and without following symlinks; existing files are never opened, appended to or overwritten. Concurrent relays write separate files.
 - A setup-only `check` also creates a file.
 - **If diagnostics are enabled but unusable, the relay refuses to work.** It answers `check` with `helper_configuration_error` and exits 1, before reading its configuration or contacting the provider. Unusable means:
+  - the system is not Linux;
   - the path is not absolute or doesn't exist;
   - the path is a symlink, or not a directory;
   - the directory is not owned by you, or has any group or other permissions;
   - the directory already holds 1024 or more entries;
   - the file can't be created.
 - If a write fails, is short, or takes longer than 500 ms, the relay attempts no further records for that process and carries on with the protocol unchanged. A write that timed out is not cancelled and may still complete before the process exits. The relay doesn't fsync the file.
+- Use a local directory. That 500 ms limit doesn't cover opening the directory or creating the file, and a filesystem that stops answering (such as a lost network mount) can stop the relay from replying or exiting.
 - Each record is at most 256 bytes, each file at most 32 records and 4 KiB.
 
 **A file is complete only if its sequence numbers run 1, 2, 3, … without gaps and the last record is `session_end`.** Otherwise the relay was stopped or diagnostics failed partway through, and the file only shows how far recording got, not how far the session got. For example, the tested audible-rs branch kills the relay after Audible declines a license request.
@@ -64,7 +66,7 @@ The sequence of `event` values shows which path a session took:
   - `provider_call` (`get_request`, `ok`, `branch` `challenge`), then `license_request_sent`;
   - then `license_response_received`, `provider_call` (`decrypt_response`, `ok`), `result_ready` and `result_sent`.
 
-`result_ready` is written after the key frame has been validated and just before it is sent. Only `result_sent` and a `session_end` with `outcome` `ok` confirm that the send succeeded; both are written only after it does. If the send fails, the file ends with a `session_end` whose `outcome` is `error` (`stdout_failed`), which doesn't confirm delivery. A bridge that stops the relay as soon as it has the keys can leave a file ending at `result_ready`.
+`result_ready` is written after the key frame has been validated and just before it is sent. Only `result_sent` and a `session_end` with `outcome` `ok` confirm that the send succeeded; both are written only after it does. If the send fails, the file ends with a `session_end` whose `outcome` is `error` (`stdout_failed`), which doesn't confirm delivery. If instead the reader has already closed the stdout pipe, `SIGPIPE` ends the relay during the write: there is no `session_end` and no `stdout_failed`, so a file ending at `result_ready` doesn't show that the keys arrived. A bridge that stops the relay as soon as it has the keys can leave a file ending at `result_ready`.
 
 If an incomplete file has a `challenge` branch but no `license_response_received`, it doesn't show whether the relay received a license response: the relay may have been stopped while waiting, or recording may have stopped while the exchange went on.
 
