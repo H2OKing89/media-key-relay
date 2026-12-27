@@ -375,7 +375,7 @@ func TestStatusClassification(t *testing.T) {
 
 func TestAPIKeyControlCharactersAreConfigurationErrors(t *testing.T) {
 	for _, apiKey := range []string{"bad\x00key", "bad\x7fkey", "bad\rkey", "bad\nkey", "badékey"} {
-		if _, err := New(Config{APIKey: apiKey, Scheme: "ChromeCDM"}, nil); err != ErrConfiguration {
+		if _, err := New(Config{APIKey: apiKey, Scheme: "ChromeCDM"}, nil); !errors.Is(err, ErrConfiguration) {
 			t.Errorf("api key %q: got %v", apiKey, err)
 		}
 	}

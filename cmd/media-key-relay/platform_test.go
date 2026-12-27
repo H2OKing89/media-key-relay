@@ -27,7 +27,7 @@ func TestUnsupportedPlatformCheck(t *testing.T) {
 	in := &countedReader{input: `{"version":1,"message":"check","data":{"api":"widevine"}}` + "\n"}
 	var out bytes.Buffer
 	status := runSession(context.Background(), in, &out, options{supported: false})
-	if status == 0 || out.String() != `{"version":1,"message":"error","error_code":"helper_configuration_error"}`+"\n" {
+	if status == 0 || out.String() != `{"version":1,"message":"error","error_code":"helper_configuration_error","error":"`+problemPlatform.message()+`"}`+"\n" {
 		t.Fatalf("unsupported check status=%d reply=%q", status, out.String())
 	}
 	if in.reads != 1 {

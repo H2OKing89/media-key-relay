@@ -19,6 +19,7 @@ type response struct {
 	Message   string `json:"message"`
 	Data      any    `json:"data,omitempty"`
 	ErrorCode string `json:"error_code,omitempty"`
+	Error     string `json:"error,omitempty"`
 }
 
 func code(e error) string {

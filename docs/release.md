@@ -112,6 +112,14 @@ the check and the release operation.
    - the troubleshooting page, and the examples here and in
      [gitlab-release.md](gitlab-release.md).
 
+   For the first release with `check-config`, also use it in place of the
+   optional check in step 5 of the setup guide, shorten the configuration
+   checklist in the troubleshooting page, and ask for `--version` output when
+   someone reports a problem. Also replace "The relay has no version command" in
+   the setup guide, and the `the Widevine helper failed (<code>)` format in the
+   troubleshooting page, which now reads `the Widevine helper failed: <sentence>
+   (<code>)`.
+
 ## Gates for the first stable release
 
 - Both provider paths (cached keys and a fresh license exchange) have been verified live with diagnostics on. Met: see the December 8 and December 19 entries in [test-evidence.md](test-evidence.md).

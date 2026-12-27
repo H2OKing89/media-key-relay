@@ -26,6 +26,7 @@ func TestVersionAndMessageNameAreRequired(t *testing.T) {
 	valid := []string{`{"version":1,"message":"check","data":{"api":"widevine"}}`, startLine(),
 		`{"version":1,"message":"license_response","data":{"license_b64":"bGljZW5zZQ=="}}`}
 	names := []string{"check", "widevine_start", "license_response"}
+	refusals := []*problem{problemCheck, problemStart, problemLicense}
 	for stage, name := range names {
 		for _, change := range [][2]string{{`"version":1`, `"version":2`}, {`"message":"` + name + `"`, `"message":"bogus"`}} {
 			t.Run(name+" with "+change[1], func(t *testing.T) {
@@ -40,7 +41,7 @@ func TestVersionAndMessageNameAreRequired(t *testing.T) {
 				var out strings.Builder
 				status := runSession(context.Background(), strings.NewReader(strings.Join(lines, "\n")+"\n"), &out, options{supported: true, providerTransport: fake})
 				replies := strings.Split(strings.TrimSpace(out.String()), "\n")
-				if status != 1 || replies[len(replies)-1] != `{"version":1,"message":"error","error_code":"invalid_request"}` {
+				if status != 1 || replies[len(replies)-1] != `{"version":1,"message":"error","error_code":"invalid_request","error":"`+refusals[stage].message()+`"}` {
 					t.Fatalf("status %d, output %q", status, out.String())
 				}
 				// Only the license stage comes after a provider call.
