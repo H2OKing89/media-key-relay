@@ -75,7 +75,7 @@ jobs:
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/widevine-license-helper-*-*
+          subject-path: dist/media-key-relay-*-*
       - name: Publish pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,7 +86,7 @@ jobs:
           python3 "$RUNNER_TEMP/check_gitlab_release.py" "$TAG" "$VERIFIED_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$VERIFIED_SHA"
           # Per-target .sha256 files are folded into SHA256SUMS, not uploaded.
-          gh release create "$TAG" dist/widevine-license-helper-linux-amd64 dist/widevine-license-helper-linux-arm64 \
-            dist/widevine-license-helper-darwin-amd64 dist/widevine-license-helper-darwin-arm64 dist/SHA256SUMS \
+          gh release create "$TAG" dist/media-key-relay-linux-amd64 dist/media-key-relay-linux-arm64 \
+            dist/media-key-relay-darwin-amd64 dist/media-key-relay-darwin-arm64 dist/SHA256SUMS \
             --prerelease --verify-tag --title "$TAG" \
             --notes "Pre-release. Widevine helper contract 1. The macOS binaries are cross-compiled and have not been run on a Mac. Verify downloads with SHA256SUMS or \`gh attestation verify\`. See docs/release.md."

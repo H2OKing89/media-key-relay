@@ -9,7 +9,7 @@ REQUIRED = (
     'docs/design.md', 'docs/diagnostics.md', 'docs/development.md',
     'docs/getting-started.md', 'docs/troubleshooting.md', 'docs/protocol.md',
     'docs/gitlab-release.md', 'docs/gitlab-renovate.md', 'docs/release.md',
-    'docs/test-evidence.md', 'internal/decryptlabs/README.md',
+    'docs/test-evidence.md', 'internal/provider/README.md',
     '.github/workflows/repository-checks.yml', '.gitlab-ci.yml',
     'scripts/check_repo.py', 'tests/test_check_repo.py',
 )

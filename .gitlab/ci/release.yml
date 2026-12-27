@@ -26,7 +26,7 @@ release_build:
       for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
         GOOS="${target%/*}" GOARCH="${target#*/}" scripts/build.sh dist
       done
-      for bin in dist/widevine-license-helper-*-*; do
+      for bin in dist/media-key-relay-*-*; do
         case "$bin" in *.sha256) continue ;; esac
         go version -m "$bin" | grep -Eq '^[[:space:]]+build[[:space:]]+vcs\.modified=false$' || { go version -m "$bin"; echo "$bin is not a clean VCS build" >&2; exit 1; }
       done

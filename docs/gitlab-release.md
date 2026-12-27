@@ -44,9 +44,10 @@ pipeline=https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/pipelines/14
 go=1.27.5
 ```
 
-The `v0.1.0-alpha.1` file's pipeline URL uses the project's earlier namespace,
-which now redirects to `H2OKing/widevine-license-helper`; it is part of the
-signed file, so it is not changed. The
+Both releases were published before the project was renamed to Media Key Relay,
+so their pipeline URLs and file names use the old name (`v0.1.0-alpha.1` also
+uses an earlier namespace). They are part of the signed files and are not
+changed. The
 signature authenticates the checksum list and the included build metadata as
 statements made with this key. It is not independent SLSA provenance or proof
 that a trusted runner built the binaries. A public key downloaded from the same
