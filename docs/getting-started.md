@@ -49,7 +49,7 @@ You need:
   | Service identifier | A name for the service; required for `L1` and `L2`, may be empty for others | Your provider, for your setup |
   | Service certificate | A long base64 text | Your provider, for your setup |
 
-- **A direct connection, or a proxy you trust.** If `HTTPS_PROXY` (or `https_proxy`) is set where you run `audible`, the helper sends its provider requests through that proxy (v0.1.0-alpha.1 always connected directly). See [troubleshooting](troubleshooting.md#provider-and-request-errors).
+- **A direct connection, or a proxy you trust.** If `HTTPS_PROXY` (or `https_proxy`) is set where you run `audible`, the helper sends its provider requests through that proxy, unless `NO_PROXY` excludes the provider's host (v0.1.0-alpha.1 always connected directly). See [troubleshooting](troubleshooting.md#provider-and-request-errors).
 - **Internet access and these programs:** `curl`, `openssl`, `sha256sum`, `install` and `nano`. To install them:
   - Debian, Ubuntu or Raspberry Pi OS: `sudo apt update && sudo apt install curl openssl nano`
   - Fedora: `sudo dnf install curl openssl nano`
@@ -335,7 +335,7 @@ The helper is installed and registered. audible-rs starts it whenever a download
 
 **Which release is installed?** The helper has no version command. Run `sha256sum "$HOME/.local/bin/widevine-license-helper"` and compare the result with the lines in that release's `SHA256SUMS`.
 
-**Upgrading from v0.1.0-alpha.1?** Follow steps 1 to 3 of this guide, then run the two command boxes under **Update**, in the next paragraph. Your `config.json` and the audible-rs registration stay as they are. Two things behave differently: the new helper uses `HTTPS_PROXY` (or `https_proxy`) if it is set where you run `audible`, while v0.1.0-alpha.1 always connected directly; and `SIGINT` or `SIGTERM` sent to the helper during a provider call now makes it report `provider_unavailable`.
+**Upgrading from v0.1.0-alpha.1?** Follow steps 1 to 3 of this guide, then run the two command boxes under **Update**, in the next paragraph. Your `config.json` and the audible-rs registration stay as they are. Two things behave differently: the new helper uses `HTTPS_PROXY` (or `https_proxy`) if it is set where you run `audible` and `NO_PROXY` does not exclude the provider's host, while v0.1.0-alpha.1 always connected directly; and `SIGINT` or `SIGTERM` sent to the helper during a provider call now makes it report `provider_unavailable`.
 
 **Update:** for a newer release, repeat steps 1 to 3 in a new, empty folder, using that release's guide for the file names and expected values. If step 4 sent you here for this same release, you have already done steps 1 to 3: run `cd "$HOME/Downloads/widevine-helper-alpha.2"`. Then, in the same terminal and in that folder, run:
 
