@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.4
+
+Tested: on Linux amd64, a build of this code before the release, with a
+development build of audible-rs (five commits after v0.1.0-alpha.13),
+downloaded and decrypted two titles: one with a fresh license exchange and one,
+in Dolby Atmos, with stored keys. ARM and macOS builds have not been run.
+
 - Send a plain sentence with each error, saying what was wrong; audible-rs shows
   it in place of the bare code. Codes are unchanged.
 - Add `check-config`, which checks the configuration file without contacting the

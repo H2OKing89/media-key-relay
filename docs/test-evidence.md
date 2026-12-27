@@ -72,6 +72,17 @@ On December 27, 2026 (UTC), a Linux amd64 build of the changes released as `v0.1
 
 Limits: two titles and one provider setup. The published `v0.1.0-alpha.3` files were not run against the provider, and Atmos playback on a receiver was not checked.
 
+## Live tests before v0.1.0-alpha.4
+
+On December 27, 2026 (UTC), a Linux amd64 build of commit `3c0f01ef2a886439dbcd647f044347f11778ef4f` was used with audible-rs `0.1.0-alpha.13+gb41076e`.
+
+- With the registered configuration path pointing at a file that does not exist, audible-rs showed the relay's sentence: `the Widevine helper failed: the config file was not found; check its path and file name (helper_configuration_error)`.
+- One US title downloaded and decrypted with `--widevine --decrypt`. Helper diagnostics recorded the `challenge` branch: both provider calls succeeded and keys were delivered. ffprobe reported stereo AAC.
+- One US title downloaded and decrypted with `--widevine --spatial --decrypt`. Diagnostics recorded the `cached_keys` branch. ffprobe reported E-AC-3 with Dolby Atmos in 6 channels.
+- ffmpeg decoded both files completely without errors.
+
+Limits: two titles and one provider setup. The published `v0.1.0-alpha.4` files were not run against the provider, and Atmos playback on a receiver was not checked.
+
 ## Alpha 13 setup check
 
 audible-rs `v0.1.0-alpha.13` and a helper built from commit `41d44c7a3130a23eab84d01c0b55a56706c48fe6` passed an offline setup handshake. A separate network-isolated synthetic start reached the provider call and failed as expected because networking was unavailable, rather than because the helper configuration was rejected. No live provider request or media download was made in this Alpha 13 check.
