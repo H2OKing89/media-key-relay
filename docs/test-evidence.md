@@ -2,7 +2,24 @@
 
 Live and synthetic evidence are kept separate here. Neither alone establishes everything; the gaps are listed.
 
-## Published alpha
+## Published alpha.2
+
+GitLab built and published `v0.1.0-alpha.2` from commit
+`5e38daebfca2782a767b463ed62173fe21c6704e` in
+[pipeline 1428](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/pipelines/1428).
+The first release build failed its clean-tree check because the Semgrep report
+of an earlier job was downloaded into the checkout. That report was deleted and
+the build retried on the same tag; the CI configuration has since been fixed.
+
+All four published binaries and the build metadata were downloaded anonymously
+with curl and checked against the signed checksum list, the signature was
+verified with the project public key, and each binary records that commit with
+`vcs.modified=false`. The Linux amd64 binary answered the setup `check`.
+
+This release has had no live provider test, no test through a real proxy, no
+session with audible-rs, and no ARM or macOS runtime test.
+
+## Published alpha.1
 
 GitLab built and published `v0.1.0-alpha.1` from commit
 `5124bad29a791f7308bfd09f3e4d3c43a2efcfa8` in

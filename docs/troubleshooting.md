@@ -16,22 +16,22 @@ Start with the [Linux setup guide](getting-started.md). If a command fails, stop
 
 ## Download problems
 
-Check your connection and open the [alpha release page](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.1) in a browser. The helper's Linux downloads are named `widevine-license-helper-linux-amd64` and `widevine-license-helper-linux-arm64`. If `curl` reports `403 Forbidden` or another error, try again later; if it persists, [ask for help](#asking-for-help-safely) with the step and the status code, without sending credentials. If you downloaded with a browser, `wget` or a script and got 403, use the `curl` commands from [step 2](getting-started.md#2-download-the-files) instead: anonymous `curl` downloads worked in the release check, while another client received 403. Do not run an incomplete download.
+Check your connection and open the [alpha release page](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.2) in a browser. The helper's Linux downloads are named `widevine-license-helper-linux-amd64` and `widevine-license-helper-linux-arm64`. If `curl` reports `403 Forbidden` or another error, try again later; if it persists, [ask for help](#asking-for-help-safely) with the step and the status code, without sending credentials. If you downloaded with a browser, `wget` or a script and got 403, use the `curl` commands from [step 2](getting-started.md#2-download-the-files) instead: anonymous `curl` downloads worked in the release check, while another client received 403. Do not run an incomplete download.
 
-If you opened a new terminal since step 1, `curl` reports `option -o: blank argument`: run `cd "$HOME/Downloads/widevine-helper-alpha.1"` and your `FILE=` line from step 1 again, then repeat step 2.
+If you opened a new terminal since step 1, `curl` reports `option -o: blank argument`: run `cd "$HOME/Downloads/widevine-helper-alpha.2"` and your `FILE=` line from step 1 again, then repeat step 2.
 
 ## Verification fails
 
-Run the verification commands in [step 3 of the setup guide](getting-started.md#3-verify-the-download) from the folder where you downloaded the files. If you opened a new terminal since step 1, first run `cd "$HOME/Downloads/widevine-helper-alpha.1"` and your `FILE=` line from step 1 again.
+Run the verification commands in [step 3 of the setup guide](getting-started.md#3-verify-the-download) from the folder where you downloaded the files. If you opened a new terminal since step 1, first run `cd "$HOME/Downloads/widevine-helper-alpha.2"` and your `FILE=` line from step 1 again.
 
 - **`STOP: fingerprint differs` or `STOP: signature failed`:** the key or the signature is not the project's. Do not install the file.
 - **`STOP: checksum check failed`:** your selected program or `BUILDINFO.txt` is missing, incomplete or altered. Check that `ls -1` lists your selected file name, and that `FILE` is set (`echo "$FILE"`).
-- **`STOP: files are not from v0.1.0-alpha.1`:** `BUILDINFO.txt` does not show `tag=v0.1.0-alpha.1` and `commit=5124bad29a791f7308bfd09f3e4d3c43a2efcfa8`. These files are not this release, even though the signature verified: the same key signs every release. Check that the `BASE` line you used ends in `/release-assets/v0.1.0-alpha.1`.
+- **`STOP: files are not from v0.1.0-alpha.2`:** `BUILDINFO.txt` does not show `tag=v0.1.0-alpha.2` and `commit=5e38daebfca2782a767b463ed62173fe21c6704e`. These files are not this release, even though the signature verified: the same key signs every release. Check that the `BASE` line you used ends in `/release-assets/v0.1.0-alpha.2`.
 
 In each case, delete the download folder and repeat steps 2 and 3 in a new, empty folder:
 
 ```sh
-rm -r "$HOME/Downloads/widevine-helper-alpha.1"
+rm -r "$HOME/Downloads/widevine-helper-alpha.2"
 ```
 
 If a check still fails, stop and do not install the file; [ask for help](#asking-for-help-safely). A checksum alone does not establish who published a file.
@@ -40,7 +40,7 @@ If a check still fails, stop and do not install the file; [ask for help](#asking
 
 - **`bash: openssl: command not found`** (or `curl`, `nano`): install the programs listed under [Before you start](getting-started.md#before-you-start).
 - **`audible: command not found`:** install [audible-rs](https://github.com/mkb79/audible-rs) and follow its setup instructions. Check that it is audible-rs rather than the separate audible-cli project.
-- **`option -o: blank argument` or `STOP: FILE is empty or the download is missing`:** the terminal has forgotten `FILE`, usually because it is a new window. Run `cd "$HOME/Downloads/widevine-helper-alpha.1"` and your `FILE=` line from step 1 again.
+- **`option -o: blank argument` or `STOP: FILE is empty or the download is missing`:** the terminal has forgotten `FILE`, usually because it is a new window. Run `cd "$HOME/Downloads/widevine-helper-alpha.2"` and your `FILE=` line from step 1 again.
 - **The helper cannot be started** (audible-rs says `the Widevine helper command could not be started` or `could not be run`): check `ls -l "$HOME/.local/bin/widevine-license-helper"`, repeat the [installation step](getting-started.md#4-install-the-helper), and make sure your selected download matches `uname -m`. If you moved or removed the program, run the [step 6](getting-started.md#6-register-the-helper-with-audible-rs) command again. Do not run an unverified program. A filesystem mounted with `noexec` can also prevent a program from starting; use a location where your user is allowed to run programs.
 
 ## Configuration error
@@ -67,8 +67,8 @@ A successful setup handshake at step 6 does **not** read the provider file or va
 
 ## Provider and request errors
 
-- `provider_unavailable`: the network request failed or took longer than 20 seconds, or the provider answered with a server error, redirect, timeout or rate limit (HTTP 5xx, 3xx, 408 or 429). Each provider call has its own 20-second limit, and a fresh exchange makes two calls. The helper never retries; run the download again later.
-- **Behind a proxy:** v0.1.0-alpha.1 always connects directly. Later releases use `HTTPS_PROXY`, and skip it for hosts in `NO_PROXY` (lowercase names work too). It gets these from the environment audible-rs runs in. It does not read `ALL_PROXY`, `HTTP_PROXY` or your desktop's proxy settings. An unreachable proxy also shows as `provider_unavailable`. A value the helper can't parse (for example one with a stray leading space or line ending, or an unencoded `%` in the password) may be ignored, and the helper then connects directly. Percent-encode special characters in a proxy password. An `http://` or `socks5://` proxy receives that password unencrypted, so anyone able to watch the connection to the proxy can read it; an address with no scheme counts as `http://`. An `https://` proxy address encrypts it. A proxy that intercepts HTTPS with a certificate your system trusts can read your API key and content keys, so use only one you trust.
+- `provider_unavailable`: the network request failed or took longer than 20 seconds, or the provider answered with a server error, redirect, timeout or rate limit (HTTP 5xx, 3xx, 408 or 429). Each provider call has its own 20-second limit, and a fresh exchange makes two calls. The helper never retries; run the download again later. It is also reported if something sends the helper `SIGINT` or `SIGTERM` during a provider call.
+- **Behind a proxy** (v0.1.0-alpha.1 always connected directly): the helper uses `HTTPS_PROXY`, and skips it for hosts in `NO_PROXY` (lowercase names work too). It gets these from the environment audible-rs runs in. It does not read `ALL_PROXY`, `HTTP_PROXY` or your desktop's proxy settings. An unreachable proxy also shows as `provider_unavailable`. A value the helper can't parse (for example one with a stray leading space or line ending, or an unencoded `%` in the password) may be ignored, and the helper then connects directly. Percent-encode special characters in a proxy password. An `http://` or `socks5://` proxy receives that password unencrypted, so anyone able to watch the connection to the proxy can read it; an address with no scheme counts as `http://`. An `https://` proxy address encrypts it. A proxy that intercepts HTTPS with a certificate your system trusts can read your API key and content keys, so use only one you trust.
 - `provider_rejected`: the provider refused the request, either with an explicit failure reply or with HTTP 403 or another 4xx status (other than 401, 408 and 429). Check your scheme, service and entitlement with the provider.
 - `invalid_provider_response`: the provider returned a response the helper could not safely use. This alpha uses an unofficial provider reference; collect only safe error information and report the problem.
 - `invalid_request`: the helper refused a message from audible-rs. Either the message was malformed or out of order, or the title's Widevine data (PSSH) or the license from Audible failed the helper's checks. If it happens for every title, check that your audible-rs and helper versions support contract 1. If it happens for only one title, report the error code, both versions and the step. Do not include PSSH, challenge or license data.
@@ -103,4 +103,4 @@ Some errors come from audible-rs rather than the helper and contain no helper er
 
 Open an issue on the project's [GitHub issue tracker](https://github.com/H2OKing89/widevine-license-helper/issues). You need a GitHub account.
 
-Share the helper version (`v0.1.0-alpha.1` if you installed this release), audible-rs version, Linux distribution and processor type, the step number, and the fixed error code. Do **not** post API keys, configuration files, certificates, `.wvd` or `.wvkey` files, content keys, PSSH data, challenges, license responses, signed URLs, or raw authenticated logs. Diagnostics are [optional and off by default](diagnostics.md); review any file before sharing it. Report vulnerabilities privately as described in [SECURITY.md](../SECURITY.md).
+Share the helper version (`v0.1.0-alpha.2` if you installed this release), audible-rs version, Linux distribution and processor type, the step number, and the fixed error code. Do **not** post API keys, configuration files, certificates, `.wvd` or `.wvkey` files, content keys, PSSH data, challenges, license responses, signed URLs, or raw authenticated logs. Diagnostics are [optional and off by default](diagnostics.md); review any file before sharing it. Report vulnerabilities privately as described in [SECURITY.md](../SECURITY.md).
