@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.2
+
 - `SIGINT` or `SIGTERM` during a provider call now cancels the call and returns
   `provider_unavailable`, with a `cancelled` diagnostics record, instead of
   ending the process silently. At other times the signals behave as before.

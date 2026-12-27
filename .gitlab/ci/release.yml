@@ -50,7 +50,7 @@ release_publish:
     - |
       set -eu
       sh scripts/sign_release.sh
-      notes="Early alpha. Widevine helper contract 1. A live cached-key path has been observed on branch builds; a fresh license exchange and a live session with audible-rs v0.1.0-alpha.13 remain unverified. macOS binaries are cross-compiled and have not been tested on a Mac. SHA256SUMS and build metadata are signed; see docs/gitlab-release.md for verification and limitations."
+      notes="Early alpha. Widevine helper contract 1. Changes in behavior since v0.1.0-alpha.1: provider requests now use the proxy named by HTTPS_PROXY, except for hosts in NO_PROXY (alpha.1 always connected directly), and SIGINT or SIGTERM during a provider call now returns provider_unavailable. This build has not been tested against the live provider or through a real proxy; the live tests in docs/test-evidence.md used earlier builds. macOS binaries are cross-compiled and have not been tested on a Mac. SHA256SUMS and build metadata are signed; see docs/gitlab-release.md for verification and limitations."
       glab release create "$CI_COMMIT_TAG" \
         dist/* \
         --no-update --use-package-registry --name "$CI_COMMIT_TAG" --ref "$CI_COMMIT_SHA" \
