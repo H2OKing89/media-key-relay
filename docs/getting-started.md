@@ -350,9 +350,9 @@ WIDEVINE_HELPER_CONFIG="$HOME/.config/widevine-license-helper/config.json" "$HOM
    audible config get accounts.android-helper.widevine_helper
    ```
 
-   Note each account that prints the command above. An account whose answer does not mention `widevine-license-helper` needs nothing.
+   Note each account that prints the command above. An account whose answer does not mention `widevine-license-helper` needs nothing, unless it is a command you do not recognise (see below).
 
-   **Stop here and [ask for help](troubleshooting.md#asking-for-help-safely)** if a command mentions `widevine-license-helper` but is different from the one above (another path, or extra settings), or if `echo "$WIDEVINE_HELPER_DIAGNOSTICS_DIR"` prints a folder inside `~/.config/widevine-license-helper`.
+   **Stop here and [ask for help](troubleshooting.md#asking-for-help-safely)** if a command mentions `widevine-license-helper` but is different from the one above (another path, or extra settings), or if `echo "$WIDEVINE_HELPER_DIAGNOSTICS_DIR"` prints a folder inside `~/.config/widevine-license-helper`. Also stop if a command runs a script or a program name you do not recognise, even without the old name in it, because it may start the old program. Stop too if another open terminal, or a shell start-up file such as `~/.bashrc`, sets that diagnostics variable to a folder inside the old one.
 2. Do steps 1 to 4 of this guide, including the installed-program check. Step 4 installs the program under its new name beside the old one.
 3. Move your configuration folder:
 
