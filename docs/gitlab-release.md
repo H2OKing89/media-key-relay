@@ -1,6 +1,6 @@
 # GitLab release pipeline
 
-Protected pre-release tags such as `v0.1.0-alpha.2` run the normal checks and
+Protected pre-release tags such as `v0.1.0-alpha.3` run the normal checks and
 build Linux and macOS binaries for amd64 and arm64. Stable tags do not publish;
 the stable-release gates in [release.md](release.md) still apply.
 
@@ -23,7 +23,7 @@ openssl dgst -sha256 -verify release-signing-public.pub -signature SHA256SUMS.si
   sha256sum -c SHA256SUMS || echo 'STOP: verification failed'
 ```
 
-For `v0.1.0-alpha.1` and `v0.1.0-alpha.2`, the SHA-256 fingerprint of the DER-encoded public key is
+For `v0.1.0-alpha.1` to `v0.1.0-alpha.3`, the SHA-256 fingerprint of the DER-encoded public key is
 `29b53b9b33c1e07c84c5e960eea7aa126c2a5ee5c957a6cdace620d687b1bc57`.
 Confirm it independently; this document and the key are in the same repository.
 
@@ -35,16 +35,16 @@ alone also passes when your binary is missing. The
 single-binary check that prints a clear pass or fail.
 
 Confirm the tag, commit, pipeline and Go version in `BUILDINFO.txt` match
-expectations. For `v0.1.0-alpha.2` it contains:
+expectations. For `v0.1.0-alpha.3` it contains:
 
 ```text
-tag=v0.1.0-alpha.2
-commit=5e38daebfca2782a767b463ed62173fe21c6704e
-pipeline=https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/pipelines/1428
+tag=v0.1.0-alpha.3
+commit=11f7f9f58cf95f3b557475a242db2486d21e87f2
+pipeline=https://gitlab.qking.dev/H2OKing/media-key-relay/-/pipelines/1478
 go=1.27.5
 ```
 
-Both releases were published before the project was renamed to Media Key Relay,
+`v0.1.0-alpha.1` and `v0.1.0-alpha.2` were published before the project was renamed to Media Key Relay,
 so their pipeline URLs and file names use the old name (`v0.1.0-alpha.1` also
 uses an earlier namespace). They are part of the signed files and are not
 changed. The

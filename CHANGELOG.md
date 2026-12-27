@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+- Point the README, setup guide, troubleshooting page and release references at
+  `v0.1.0-alpha.3`, and record the live tests made before it.
+
 ## 0.1.0-alpha.3
 
-Tested: two Dolby Atmos downloads on Linux amd64 with audible-rs
-0.1.0-alpha.13, using a build of these changes made before they were committed.
+Tested: two Dolby Atmos downloads on Linux amd64 with a development
+build of audible-rs (five commits after v0.1.0-alpha.13), using a build of these changes made before they were committed.
 The provider returned stored keys both times, so a fresh license exchange has
 not been run with this version. ARM and macOS builds have not been run.
 

@@ -1,7 +1,7 @@
 # Releases
 
-The latest pre-release, [v0.1.0-alpha.2](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.2),
-was built and published by the [GitLab tag pipeline](https://gitlab.qking.dev/H2OKing/media-key-relay/-/pipelines/1428).
+The latest pre-release, [v0.1.0-alpha.3](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.3),
+was built and published by the [GitLab tag pipeline](https://gitlab.qking.dev/H2OKing/media-key-relay/-/pipelines/1478).
 Its signed checksum list and four binaries were downloaded and verified after
 publication. [v0.1.0-alpha.1](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.1)
 was the first alpha. There is no stable release yet; the first stable `v0.1.0` waits

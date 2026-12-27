@@ -1,6 +1,6 @@
 # Beginner's guide: set up the relay on Linux
 
-This guide installs the published `v0.1.0-alpha.2` relay for your own Linux user. It uses a terminal: a window where you type commands. Open your applications menu and search for **Terminal**.
+This guide installs the published `v0.1.0-alpha.3` relay for your own Linux user. It uses a terminal: a window where you type commands. Open your applications menu and search for **Terminal**.
 
 How to use the command boxes:
 
@@ -9,7 +9,7 @@ How to use the command boxes:
 - If the terminal shows a `>` prompt and waits, the paste was incomplete: press **Ctrl+C** and paste the whole box again.
 - The commands are for bash or zsh, the default on most Linux systems. If a command fails with `Unsupported use of '='` or mentions `set`, your terminal is running fish. Type `bash`, press **Enter**, and start again from step 1 in that window.
 
-**Early test version.** v0.1.0-alpha.2 itself has not been tested against a live provider. Earlier builds of the relay worked in live tests with development builds of audible-rs, both when the provider returned keys it already held and in a fresh license exchange followed by audible-rs's `--decrypt`. Those tests used one provider setup and a few titles, and the released audible-rs 0.1.0-alpha.13 tag itself has only been checked offline, so a download may still fail even if every step succeeds. If that happens, see [troubleshooting](troubleshooting.md). To undo the setup, see [Update, roll back or uninstall](#update-roll-back-or-uninstall). Details: [test evidence](test-evidence.md).
+**Early test version.** The published v0.1.0-alpha.3 files have not themselves been tested against a live provider. A build of the same program code, made before release, downloaded two titles with a development build of audible-rs, using keys the provider already held. Earlier builds also worked in live tests with development builds, both when the provider returned keys it already held and in a fresh license exchange followed by audible-rs's `--decrypt`. Those tests used one provider setup and a few titles, and the released audible-rs 0.1.0-alpha.13 tag itself has only been checked offline, so a download may still fail even if every step succeeds. If that happens, see [troubleshooting](troubleshooting.md). To undo the setup, see [Update, roll back or uninstall](#update-roll-back-or-uninstall). Details: [test evidence](test-evidence.md).
 
 **Set up this program when it was called Widevine License Helper?** Go to [Moving from the old name](#moving-from-the-old-name) first.
 
@@ -28,7 +28,7 @@ This guide creates or changes:
 
 | What | Where |
 | --- | --- |
-| Downloaded and verified files | `~/Downloads/media-key-relay-alpha.2/` |
+| Downloaded and verified files | `~/Downloads/media-key-relay-alpha.3/` |
 | The relay program | `~/.local/bin/media-key-relay` |
 | Your provider configuration (contains your API key) | `~/.config/media-key-relay/config.json` |
 | The audible-rs account's relay setting | `widevine_helper` in the audible-rs configuration |
@@ -102,63 +102,63 @@ uname -m
 If the output is `x86_64`, copy these lines into the terminal:
 
 ```sh
-FILE=widevine-license-helper-linux-amd64
+FILE=media-key-relay-linux-amd64
 echo "Selected: $FILE"
 ```
 
 If the output is `aarch64` or `arm64`, copy these lines instead:
 
 ```sh
-FILE=widevine-license-helper-linux-arm64
+FILE=media-key-relay-linux-arm64
 echo "Selected: $FILE"
 ```
 
-You should see `Selected:` followed by the file name. The name starts with `widevine-license-helper` because this release was published before the project was renamed; step 4 installs it as `media-key-relay`. If you see `armv7l`, `armv8l` or `i686`, your system is 32-bit and no download exists for it; on a Raspberry Pi you would need a 64-bit operating system. For any other output, stop: this release has no Linux download for your processor.
+You should see `Selected:` followed by the file name. If you see `armv7l`, `armv8l` or `i686`, your system is 32-bit and no download exists for it; on a Raspberry Pi you would need a 64-bit operating system. For any other output, stop: this release has no Linux download for your processor.
 
 Keep using the **same terminal window** for steps 1 to 4. The window remembers `FILE`; a new window does not.
 
 ## 2. Download the files
 
-> Opened a new terminal since step 1? First run `cd "$HOME/Downloads/media-key-relay-alpha.2"` (if the folder exists) and your `FILE=` line from step 1 again.
+> Opened a new terminal since step 1? First run `cd "$HOME/Downloads/media-key-relay-alpha.3"` (if the folder exists) and your `FILE=` line from step 1 again.
 
 The following commands create an empty folder under your Downloads folder, then download the selected program, its signed checksum list, the signature, build information, and the public verification key. They do not ask for your provider details.
 
 ```sh
-mkdir -p "$HOME/Downloads/media-key-relay-alpha.2"
-cd "$HOME/Downloads/media-key-relay-alpha.2"
-BASE='https://gitlab.qking.dev/api/v4/projects/6/packages/generic/release-assets/v0.1.0-alpha.2'
+mkdir -p "$HOME/Downloads/media-key-relay-alpha.3"
+cd "$HOME/Downloads/media-key-relay-alpha.3"
+BASE='https://gitlab.qking.dev/api/v4/projects/6/packages/generic/release-assets/v0.1.0-alpha.3'
 curl -fL --proto '=https' --retry 3 -o "$FILE" "$BASE/$FILE" &&
 curl -fL --proto '=https' --retry 3 -o SHA256SUMS "$BASE/SHA256SUMS" &&
 curl -fL --proto '=https' --retry 3 -o SHA256SUMS.sig "$BASE/SHA256SUMS.sig" &&
 curl -fL --proto '=https' --retry 3 -o BUILDINFO.txt "$BASE/BUILDINFO.txt" &&
-curl -fL --proto '=https' --retry 3 -o release-signing-public.pub 'https://gitlab.qking.dev/api/v4/projects/6/repository/files/release-signing-public.pub/raw?ref=5e38daebfca2782a767b463ed62173fe21c6704e' &&
+curl -fL --proto '=https' --retry 3 -o release-signing-public.pub 'https://gitlab.qking.dev/api/v4/projects/6/repository/files/release-signing-public.pub/raw?ref=11f7f9f58cf95f3b557475a242db2486d21e87f2' &&
 echo 'DOWNLOADS OK' || echo 'STOP: a download failed'
 ls -1
 ```
 
-You must see `DOWNLOADS OK`, and `ls -1` must list these five names, in any order (`widevine-license-helper-linux-amd64` is shown here; yours is the name you selected in step 1):
+You must see `DOWNLOADS OK`, and `ls -1` must list these five names, in any order (`media-key-relay-linux-amd64` is shown here; yours is the name you selected in step 1):
 
 ```text
 BUILDINFO.txt
 SHA256SUMS
 SHA256SUMS.sig
 release-signing-public.pub
-widevine-license-helper-linux-amd64
+media-key-relay-linux-amd64
 ```
 
-If you see `STOP`, do not install anything; see [download troubleshooting](troubleshooting.md#download-problems). The [release page](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.2) lists the same files, except the public key, which comes from the repository.
+If you see `STOP`, do not install anything; see [download troubleshooting](troubleshooting.md#download-problems). The [release page](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.3) lists the same files, except the public key, which comes from the repository.
 
 ## 3. Verify the download
 
-> Opened a new terminal? First run `cd "$HOME/Downloads/media-key-relay-alpha.2"` and your `FILE=` line from step 1 again.
+> Opened a new terminal? First run `cd "$HOME/Downloads/media-key-relay-alpha.3"` and your `FILE=` line from step 1 again.
 
-These checks confirm that the files were signed with the project's release key, that your download matches the signed checksum list, and that the files belong to `v0.1.0-alpha.2`. Run:
+These checks confirm that the files were signed with the project's release key, that your download matches the signed checksum list, and that the files belong to `v0.1.0-alpha.3`. Run:
 
 ```sh
 if [ "$(openssl pkey -pubin -in release-signing-public.pub -outform DER | sha256sum | cut -d' ' -f1)" = 29b53b9b33c1e07c84c5e960eea7aa126c2a5ee5c957a6cdace620d687b1bc57 ]; then echo 'FINGERPRINT OK'; else echo 'STOP: fingerprint differs'; fi
 openssl dgst -sha256 -verify release-signing-public.pub -signature SHA256SUMS.sig SHA256SUMS && echo 'SIGNATURE OK' || echo 'STOP: signature failed'
 if [ -n "$FILE" ] && [ "$(grep -cE "  ($FILE|BUILDINFO\.txt)\$" SHA256SUMS)" -eq 2 ] && grep -E "  ($FILE|BUILDINFO\.txt)\$" SHA256SUMS | sha256sum -c -; then echo 'CHECKSUMS OK'; else echo 'STOP: checksum check failed'; fi
-if grep -qFx 'tag=v0.1.0-alpha.2' BUILDINFO.txt && grep -qFx 'commit=5e38daebfca2782a767b463ed62173fe21c6704e' BUILDINFO.txt; then echo 'BUILDINFO OK'; else echo 'STOP: files are not from v0.1.0-alpha.2'; fi
+if grep -qFx 'tag=v0.1.0-alpha.3' BUILDINFO.txt && grep -qFx 'commit=11f7f9f58cf95f3b557475a242db2486d21e87f2' BUILDINFO.txt; then echo 'BUILDINFO OK'; else echo 'STOP: files are not from v0.1.0-alpha.3'; fi
 ```
 
 You must see all four of these lines, among other output such as `Verified OK` and `: OK` lines:
@@ -177,12 +177,12 @@ What each check does:
 - **Fingerprint:** the public key must have the SHA-256 fingerprint `29b53b9b33c1e07c84c5e960eea7aa126c2a5ee5c957a6cdace620d687b1bc57`.
 - **Signature:** the checksum list was signed with that key.
 - **Checksums:** your selected program and `BUILDINFO.txt` both match the signed checksum list.
-- **Build information:** `BUILDINFO.txt` names tag `v0.1.0-alpha.2` and commit `5e38daebfca2782a767b463ed62173fe21c6704e`. The same key signs every release, so this check stops files from a different release being passed off as this one. The file also contains `pipeline=` and `go=` lines; those are expected.
+- **Build information:** `BUILDINFO.txt` names tag `v0.1.0-alpha.3` and commit `11f7f9f58cf95f3b557475a242db2486d21e87f2`. The same key signs every release, so this check stops files from a different release being passed off as this one. The file also contains `pipeline=` and `go=` lines; those are expected.
 
 The key, this guide and the downloads all come from the same GitLab server. As an optional cross-check, compare the key with the GitHub mirror's copy at the same commit:
 
 ```sh
-curl -fsSL --proto '=https' 'https://raw.githubusercontent.com/H2OKing89/media-key-relay/5e38daebfca2782a767b463ed62173fe21c6704e/release-signing-public.pub' | cmp - release-signing-public.pub && echo 'MIRROR KEY MATCHES' || echo 'STOP: mirror key differs or could not be fetched'
+curl -fsSL --proto '=https' 'https://raw.githubusercontent.com/H2OKing89/media-key-relay/11f7f9f58cf95f3b557475a242db2486d21e87f2/release-signing-public.pub' | cmp - release-signing-public.pub && echo 'MIRROR KEY MATCHES' || echo 'STOP: mirror key differs or could not be fetched'
 ```
 
 If you run this check and see `STOP`, do not install. If `curl` printed a network or HTTP error, try again later; otherwise [ask for help](troubleshooting.md#asking-for-help-safely).
@@ -196,7 +196,7 @@ The mirror is copied automatically from GitLab, so this catches a download tampe
 Install the verified program into your personal program folder:
 
 ```sh
-SRC="$HOME/Downloads/media-key-relay-alpha.2/$FILE"
+SRC="$HOME/Downloads/media-key-relay-alpha.3/$FILE"
 mkdir -p "$HOME/.local/bin"
 if [ -z "$FILE" ] || [ ! -f "$SRC" ]; then
   echo 'STOP: FILE is empty or the download is missing; repeat steps 1-3 in this window.'
@@ -212,7 +212,7 @@ You should see `INSTALLED OK`. If you see that a relay already exists, do not re
 Confirm that the installed program is the one you verified:
 
 ```sh
-EXPECTED=$(awk -v f="$FILE" '$2 == f {print $1}' "$HOME/Downloads/media-key-relay-alpha.2/SHA256SUMS")
+EXPECTED=$(awk -v f="$FILE" '$2 == f {print $1}' "$HOME/Downloads/media-key-relay-alpha.3/SHA256SUMS")
 ACTUAL=$(sha256sum "$HOME/.local/bin/media-key-relay" | cut -d' ' -f1)
 if [ -n "$EXPECTED" ] && [ "$EXPECTED" = "$ACTUAL" ]; then echo 'INSTALLED FILE OK'; else echo 'STOP: installed file does not match the verified download'; fi
 ```
@@ -251,7 +251,7 @@ In the editor, enter the following, replacing each value in angle brackets with 
 - **`scheme`** must be exactly one of `ChromeCDM`, `L3`, `Widevine`, `L1` or `L2`, including capital letters. `ChromeCDM` is only an example; use the scheme your provider gave you.
 - **`service`** is required for `L1` and `L2`. If your setup has no service identifier, write `"service": ""`.
 - **The certificate** must be pasted as one unbroken line: only letters, digits, `+` and `/`, possibly ending in `=` or `==`, with no spaces, line breaks or `-----BEGIN` lines.
-- **`get_cached_keys`** is optional (leaving it out means `false`) and is written without quotes. `true` asks the provider to reuse keys it already holds for the title. In live tests with the setting off, the provider once returned stored keys anyway and once performed a fresh license exchange, so it may return stored keys even when this is `false`. A live test with `true` has not been recorded.
+- **`get_cached_keys`** is optional (leaving it out means `false`) and is written without quotes. `true` asks the provider to reuse keys it already holds for the title. In live tests with the setting off, the provider has returned stored keys anyway and, another time, performed a fresh license exchange, so it may return stored keys even when this is `false`. A live test with `true` has not been recorded.
 - Use plain straight quotes (`"`), not curly quotes. Do not leave any angle-bracket placeholder in the file. The API key must not contain accented letters or line breaks.
 - Field names must be spelled exactly as shown, in lowercase, each used once. Misspelled, differently capitalised, repeated or extra field names are rejected.
 
@@ -322,7 +322,7 @@ audible download --account android-helper --asin B0XXXXXXXX --widevine
 This may need additional audible-rs download options; see its documentation.
 
 - **Expected result:** the encrypted file is saved in your audible-rs download folder, or in the folder given with `--dir`. Without `--decrypt` (or the matching audible-rs configuration setting), you get an encrypted `.cenc` file that media players cannot open.
-- **Playable file:** add `--decrypt` to the download command. audible-rs then needs `aaxclean-cli` or `ffmpeg` (version 4.4 or newer) installed; the relay itself only obtains keys. audible-rs's decryption with keys from this relay has worked in one live test, using aaxclean-cli; the ffmpeg path has not been tested live. If the download succeeds but decryption fails, the relay part worked: keep the `.cenc` and `.wvkey` files, do not change `config.json`, and [report](troubleshooting.md#asking-for-help-safely) the audible-rs message and both versions (not the files).
+- **Playable file:** add `--decrypt` to the download command. audible-rs then needs `aaxclean-cli` or `ffmpeg` (version 4.4 or newer) installed; the relay itself only obtains keys. audible-rs's decryption with keys from this relay has worked in live tests, using aaxclean-cli; the ffmpeg path has not been tested live. If the download succeeds but decryption fails, the relay part worked: keep the `.cenc` and `.wvkey` files, do not change `config.json`, and [report](troubleshooting.md#asking-for-help-safely) the audible-rs message and both versions (not the files).
 - **Keep the key file private:** audible-rs saves a private `.wvkey` file next to the encrypted `.cenc` file. It holds the key needed to decrypt that file, so keep the two together and out of shared or synced folders. Delete the `.wvkey` only if you also delete its `.cenc`. During `--decrypt`, the key is passed on the decryption tool's command line, where other users logged in to the same computer can see it. Use `--decrypt` only on a computer nobody else logs in to.
 
 For failures, start with [troubleshooting](troubleshooting.md). Optional [diagnostics](diagnostics.md) are off by default and Linux-only.
@@ -407,9 +407,9 @@ WIDEVINE_HELPER_CONFIG="$HOME/.config/widevine-license-helper/config.json" "$HOM
 
 **Which release is installed?** The relay has no version command. Run `sha256sum "$HOME/.local/bin/media-key-relay"` and compare the result with the lines in that release's `SHA256SUMS`.
 
-**Upgrading from v0.1.0-alpha.1?** That release used the old name, so follow [Moving from the old name](#moving-from-the-old-name); the **Update** boxes below do not apply. Two things behave differently: the new relay uses `HTTPS_PROXY` (or `https_proxy`) if it is set where you run `audible` and `NO_PROXY` does not exclude the provider's host, while v0.1.0-alpha.1 always connected directly; and `SIGINT` or `SIGTERM` sent to the relay during a provider call now makes it report `provider_unavailable`.
+**Upgrading from v0.1.0-alpha.1 or v0.1.0-alpha.2?** If you installed it as `widevine-license-helper`, follow [Moving from the old name](#moving-from-the-old-name); the **Update** boxes below do not apply. Coming from v0.1.0-alpha.1, two things also behave differently: the new relay uses `HTTPS_PROXY` (or `https_proxy`) if it is set where you run `audible` and `NO_PROXY` does not exclude the provider's host, while v0.1.0-alpha.1 always connected directly; and `SIGINT` or `SIGTERM` sent to the relay during a provider call now makes it report `provider_unavailable`.
 
-**Update:** for a newer release, repeat steps 1 to 3 in a new, empty folder, using that release's guide for the file names and expected values. If step 4 sent you here for this same release, you have already done steps 1 to 3: run `cd "$HOME/Downloads/media-key-relay-alpha.2"`. Then, in the same terminal and in that folder, run:
+**Update:** for a newer release, repeat steps 1 to 3 in a new, empty folder, using that release's guide for the file names and expected values. If step 4 sent you here for this same release, you have already done steps 1 to 3: run `cd "$HOME/Downloads/media-key-relay-alpha.3"`. Then, in the same terminal and in that folder, run:
 
 ```sh
 H="$HOME/.local/bin/media-key-relay"
@@ -459,7 +459,7 @@ rm -f "$HOME/.local/bin/media-key-relay" "$HOME/.local/bin/media-key-relay.previ
 
 If you created `android-helper` in step 0 only for this relay, `audible account logout --account android-helper` deregisters that device with Amazon and deletes the account from audible-rs. `audible account remove` does not deregister the device.
 
-Optionally delete `~/.config/media-key-relay/config.json`, which contains your API key, and the `~/Downloads/media-key-relay-alpha.2` folder. If you set up before the rename, also delete `~/.config/widevine-license-helper/config.json` if it is still there, and any `~/Downloads/widevine-helper-alpha.*` folders.
+Optionally delete `~/.config/media-key-relay/config.json`, which contains your API key, and the `~/Downloads/media-key-relay-alpha.*` folders. If you set up before the rename, also delete `~/.config/widevine-license-helper/config.json` if it is still there, and any `~/Downloads/widevine-helper-alpha.*` folders.
 
 ## Glossary
 
