@@ -21,7 +21,7 @@ A session with a fresh license exchange looks like this (`→` is audible-rs to 
 
 ## Running it yourself
 
-audible-rs starts the relay with no arguments. For people, the releases after `v0.1.0-alpha.3` also accept:
+audible-rs starts the relay with no arguments. For people, `v0.1.0-alpha.4` and later also accept:
 
 - `check-config [FILE]`: apply the checks a download applies to the configuration file (`FILE`, or the one named by `WIDEVINE_HELPER_CONFIG`) without contacting the provider, so it cannot tell whether the provider accepts the API key. Exits 0 if the file passes, 1 if not, and 2 with a one-line hint if no file is named.
 - `--version`: show the version and contract number.

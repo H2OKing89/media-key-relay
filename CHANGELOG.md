@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Point the README, setup guide, troubleshooting page and release references at
+  `v0.1.0-alpha.4`, use `check-config` in the setup steps, and record the test of
+  the published file.
+
 ## 0.1.0-alpha.4
 
 Tested: on Linux amd64, a build of this code before the release, with a
