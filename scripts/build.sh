@@ -4,11 +4,11 @@
 # Usage: [GOOS=os GOARCH=arch] scripts/build.sh [OUTPUT_DIR]   (default: dist/)
 #
 # Writes into OUTPUT_DIR:
-#   widevine-license-helper         the executable
-#   widevine-license-helper.sha256  its SHA-256, in `sha256sum` format
+#   media-key-relay         the executable
+#   media-key-relay.sha256  its SHA-256, in `sha256sum` format
 #
 # If GOOS or GOARCH is set in the environment, the files are named
-# widevine-license-helper-<goos>-<goarch> (and .sha256) so several targets can
+# media-key-relay-<goos>-<goarch> (and .sha256) so several targets can
 # share one directory, as the release workflow does.
 #
 # The build uses -trimpath and CGO_ENABLED=0. Go records the source revision
@@ -17,7 +17,7 @@
 # GitLab build jobs (the toolchain may be downloaded once).
 set -euo pipefail
 
-NAME=widevine-license-helper
+NAME=media-key-relay
 export GOTOOLCHAIN="${GOTOOLCHAIN:-go1.27.5}"
 export CGO_ENABLED=0
 export GOWORK=off
@@ -31,7 +31,7 @@ if [ -n "${GOOS:-}${GOARCH:-}" ]; then
 fi
 
 mkdir -p "$out"
-go build -trimpath -o "$out/$NAME" "./cmd/widevine-license-helper"
+go build -trimpath -o "$out/$NAME" "./cmd/media-key-relay"
 
 cd "$out"
 if command -v sha256sum >/dev/null; then

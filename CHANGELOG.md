@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Rename the project from Widevine License Helper to Media Key Relay. The
+  executable, its source directory and the Go module path are now
+  `media-key-relay`. `v0.1.0-alpha.1` and `v0.1.0-alpha.2` keep their old file
+  names, and the `WIDEVINE_HELPER_*` variables and audible-rs contract are
+  unchanged. The setup guide explains how to move an existing installation.
 - Point the README, setup guide, troubleshooting page and release references at
   `v0.1.0-alpha.2`.
 

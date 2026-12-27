@@ -12,5 +12,5 @@ description = "Synthetic sequential test key used for the conflicting-duplicate-
 targetRules = ["generic-api-key"]
 condition = "AND"
 regexTarget = "secret"
-paths = ['''^internal/decryptlabs/adapter_test\.go$''']
+paths = ['''^internal/(decryptlabs|provider)/adapter_test\.go$''']
 regexes = ['''^00112233445566778899aabbccddeeff$''']

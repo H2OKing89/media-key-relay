@@ -2,9 +2,9 @@
 
 The code is laid out as follows:
 
-- `cmd/widevine-license-helper/` holds the executable and its tests.
+- `cmd/media-key-relay/` holds the executable and its tests.
 - `internal/transport/` holds the size-bounded JSON Lines reader and writer.
-- `internal/decryptlabs/` holds the provider adapter.
+- `internal/provider/` holds the provider adapter.
 - `internal/strictjson/` validates JSON shared by the executable and adapter.
 
 ## Build from source
@@ -32,7 +32,7 @@ python3 scripts/check_repo.py
 Fuzz tests cover the parsers that read untrusted input: `FuzzReadObject` (bridge framing), `FuzzSafeJSON` (bridge messages and configuration), `FuzzValidPSSH`, `FuzzValidateJSON` and `FuzzParseKeys` (provider replies). `go test` runs only their seed inputs; to fuzz one, for example:
 
 ```sh
-go test -run '^$' -fuzz '^FuzzValidPSSH$' -fuzztime=60s ./internal/decryptlabs
+go test -run '^$' -fuzz '^FuzzValidPSSH$' -fuzztime=60s ./internal/provider
 ```
 
 CI also runs these, which need network access to fetch the tools (versions are pinned in the workflows):

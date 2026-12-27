@@ -1,9 +1,9 @@
 # Releases
 
-The latest pre-release, [v0.1.0-alpha.2](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.2),
-was built and published by the [GitLab tag pipeline](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/pipelines/1428).
+The latest pre-release, [v0.1.0-alpha.2](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.2),
+was built and published by the [GitLab tag pipeline](https://gitlab.qking.dev/H2OKing/media-key-relay/-/pipelines/1428).
 Its signed checksum list and four binaries were downloaded and verified after
-publication. [v0.1.0-alpha.1](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/releases/v0.1.0-alpha.1)
+publication. [v0.1.0-alpha.1](https://gitlab.qking.dev/H2OKing/media-key-relay/-/releases/v0.1.0-alpha.1)
 was the first alpha. There is no stable release yet; the first stable `v0.1.0` waits
 for the gates below. GitLab is the source of truth and GitHub is a mirror.
 
@@ -17,13 +17,13 @@ available again; until then, skip every GitHub step in this page.
 
 - Tags are `vMAJOR.MINOR.PATCH`, with a pre-release suffix (`v0.1.0-rc1`) until the gates are met.
 - Both release configurations accept only tags with a pre-release suffix, so a plain `v0.1.0` tag does not publish until the configuration is changed on purpose.
-- What audible-rs depends on is the protocol **contract number**, the `contract` field of `check_ok` (currently `1`), not the helper's version. State it in every release's notes, and bump the contract, not just the version, when the protocol changes incompatibly.
+- What audible-rs depends on is the protocol **contract number**, the `contract` field of `check_ok` (currently `1`), not the relay's version. State it in every release's notes, and bump the contract, not just the version, when the protocol changes incompatibly.
 
 ## What a release contains
 
 Built for `linux` and `darwin` on `amd64` and `arm64` by `scripts/build.sh` (the same flags as a local build: `-trimpath`, `CGO_ENABLED=0`):
 
-- `widevine-license-helper-<os>-<arch>` for each target;
+- `media-key-relay-<os>-<arch>` for each target (`v0.1.0-alpha.1` and `v0.1.0-alpha.2` were published under the project's old name, as `widevine-license-helper-<os>-<arch>`);
 - `SHA256SUMS` covering all four and the GitLab build metadata, plus
   `SHA256SUMS.sig` and `BUILDINFO.txt` for GitLab releases.
 
@@ -68,7 +68,7 @@ attestation against the expected repository:
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS
-gh attestation verify widevine-license-helper-linux-amd64 --repo H2OKing89/widevine-license-helper
+gh attestation verify media-key-relay-linux-amd64 --repo H2OKing89/media-key-relay
 ```
 
 The checksum only shows the file matches the release; a successfully verified
@@ -103,7 +103,7 @@ the check and the release operation.
 - Both provider paths (cached keys and a fresh license exchange) have been verified live with diagnostics on. Met: see the December 8 and December 19 entries in [test-evidence.md](test-evidence.md).
 - The cross-process tests have been rerun against audible-rs `main`, with the commit recorded in [test-evidence.md](test-evidence.md).
 
-Settled: the protocol is audible-rs's Widevine helper contract v1, merged in audible-rs PR #173, so the helper no longer tracks a draft.
+Settled: the protocol is audible-rs's Widevine helper contract v1, merged in audible-rs PR #173, so the relay no longer tracks a draft.
 
 ## macOS
 

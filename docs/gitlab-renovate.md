@@ -3,7 +3,7 @@
 The Renovate configuration opens dependency-update merge requests; it does not
 merge them. The schedule has been active since December 20, 2026 and runs
 daily at 03:17 America/Chicago; open updates are listed on the
-[Dependency Dashboard](https://gitlab.qking.dev/H2OKing/widevine-license-helper/-/issues/1).
+[Dependency Dashboard](https://gitlab.qking.dev/H2OKing/media-key-relay/-/issues/1).
 To pause it, deactivate the schedule. The job runs only on a scheduled pipeline for the
 protected default branch when `RENOVATE_SCHEDULE=true`. It fails if its protected
 `RENOVATE_TOKEN` is missing, and processes this project only.

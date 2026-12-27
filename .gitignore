@@ -2,7 +2,7 @@
 /target/
 /build/
 /dist/
-/widevine-license-helper
+/media-key-relay
 __pycache__/
 *.py[cod]
 .pytest_cache/
