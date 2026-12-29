@@ -60,9 +60,7 @@ func TestExecutableFlows(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			c := newChild(t, tc.scenario, tc.config)
 			if tc.configMode != 0 {
-				if err := os.Chmod(filepath.Join(filepath.Dir(c.calls), "config.json"), tc.configMode); err != nil {
-					t.Fatal(err)
-				}
+				setAccess(t, filepath.Join(filepath.Dir(c.calls), "config.json"), tc.configMode)
 			}
 			check(c, t)
 			r := c.exchange(t, startLine())

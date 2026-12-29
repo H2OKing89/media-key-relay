@@ -1,4 +1,4 @@
-//go:build !unix
+//go:build !unix && !windows
 
 package main
 
@@ -7,17 +7,13 @@ import (
 	"os"
 )
 
-// WINDOWS TEST BUILD ONLY - not for release. This does not check that the file
-// is private to its owner (no ACL check).
-const configSupported = true
+// configSupported is false where there is no tested way to tell that the file
+// is private to its owner. The relay fails closed until an equivalent safe
+// opener is implemented and tested.
+const configSupported = false
 
-func openConfig(path string) (*os.File, error) {
-	info, err := os.Lstat(path)
-	if err != nil {
-		return nil, err
-	}
-	if !info.Mode().IsRegular() {
-		return nil, errors.New("configuration must be a regular file")
-	}
-	return os.Open(path)
+const modeBitsArePermissions = false
+
+func openConfig(string) (*os.File, error) {
+	return nil, errors.New("configuration unsupported on this platform")
 }

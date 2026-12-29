@@ -33,7 +33,7 @@ var (
 	problemConfigMissing     = configurationProblem("the config file was not found; check its path and file name")
 	problemConfigSymlink     = configurationProblem("the config file is a symbolic link; use a regular file")
 	problemConfigNotFile     = configurationProblem("the config path is not a regular file")
-	problemConfigPermissions = configurationProblem("other users have permissions on the config file; run chmod 600 on it")
+	problemConfigPermissions = configurationProblem("other users have permissions on the config file; run chmod 600 on it, or on Windows remove their access in its Security settings")
 	problemConfigUnreadable  = configurationProblem("the config file cannot be opened; check that you own it, can read it (chmod 600) and can enter its folders")
 	problemConfigTooLarge    = configurationProblem("the config file cannot be read or is larger than 64 KiB")
 	problemConfigJSON        = configurationProblem("the config file is not valid JSON, or repeats or miscapitalizes a setting")

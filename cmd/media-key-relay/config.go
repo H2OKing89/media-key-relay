@@ -23,6 +23,9 @@ type config struct {
 
 const configEnv = "WIDEVINE_HELPER_CONFIG"
 
+// errNotPrivate is for openers whose permission check is not in the mode bits.
+var errNotPrivate = errors.New("configuration is not private to its owner")
+
 // newAdapter loads the configuration at path and builds the provider adapter,
 // without contacting the provider. Sessions and check-config share it.
 func newAdapter(path string, transport http.RoundTripper) (*provider.Adapter, *problem) {
@@ -44,7 +47,7 @@ func loadConfig(path string) (provider.Config, *problem) {
 	}
 	f, e := openConfig(path)
 	if e != nil {
-		return bad(openProblem(path))
+		return bad(openProblem(path, e))
 	}
 	defer func() { _ = f.Close() }() // read-only configuration file
 	b, e := io.ReadAll(io.LimitReader(f, 65537))
@@ -73,7 +76,7 @@ func loadConfig(path string) (provider.Config, *problem) {
 
 // openProblem explains why openConfig refused path. It only picks a sentence:
 // it reads no content, and whether the file is safe was already decided.
-func openProblem(path string) *problem {
+func openProblem(path string, openError error) *problem {
 	info, e := os.Lstat(path)
 	switch {
 	case errors.Is(e, fs.ErrNotExist):
@@ -84,7 +87,7 @@ func openProblem(path string) *problem {
 		return problemConfigSymlink
 	case !info.Mode().IsRegular():
 		return problemConfigNotFile
-	case info.Mode().Perm()&0077 != 0:
+	case errors.Is(openError, errNotPrivate), modeBitsArePermissions && info.Mode().Perm()&0077 != 0:
 		return problemConfigPermissions
 	default:
 		return problemConfigUnreadable

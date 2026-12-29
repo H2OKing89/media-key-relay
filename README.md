@@ -11,7 +11,7 @@ The project was previously called **Widevine License Helper**. `v0.1.0-alpha.1` 
 1. Read the [beginner's Linux setup guide](docs/getting-started.md). It explains how to download and verify the relay, create its private configuration, and connect it to audible-rs.
 2. If something goes wrong, use [troubleshooting](docs/troubleshooting.md).
 
-You need Linux on a 64-bit Intel/AMD or ARM computer, a compatible audible-rs installation with an Android-registered Audible account, and a Decrypt Labs API key and provider settings. You do **not** need to install Go to use a downloaded release. The ARM Linux binary is cross-compiled; no ARM runtime test is recorded. macOS binaries are provided but have not been run on a Mac. Windows is not supported by this relay.
+You need Linux on a 64-bit Intel/AMD or ARM computer, a compatible audible-rs installation with an Android-registered Audible account, and a Decrypt Labs API key and provider settings. You do **not** need to install Go to use a downloaded release. The ARM Linux binary is cross-compiled; no ARM runtime test is recorded. macOS binaries are provided but have not been run on a Mac. No Windows download is published. A build from source loads its config file on Windows only if no one but you, SYSTEM and Administrators can access it; it has had limited testing.
 
 The setup uses a terminal and a private configuration file. The relay does not receive your Audible login; audible-rs does not receive your provider API key. Keep provider credentials, certificates, content keys and diagnostic files private.
 

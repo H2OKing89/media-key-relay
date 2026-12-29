@@ -40,7 +40,7 @@ This guide creates or changes:
 
 You need:
 
-- **Linux on a 64-bit Intel/AMD or ARM computer.** The ARM download is built but has not been run in a recorded test. Windows is not supported: the relay refuses to load its configuration there. macOS builds exist but have not been tested on a Mac, and this guide does not cover them.
+- **Linux on a 64-bit Intel/AMD or ARM computer.** The ARM download is built but has not been run in a recorded test. No Windows download is published, and this guide does not cover Windows. A build from source accepts the config file only if no other account can access it; `icacls <file> /inheritance:r /grant:r "%USERNAME%:F"` in Command Prompt sets that. macOS builds exist but have not been tested on a Mac, and this guide does not cover them.
 - **[audible-rs](https://github.com/mkb79/audible-rs) v0.1.0-alpha.13 or a newer version that supports Widevine helper contract 1**, installed and set up (`audible setup`). Step 6 checks the contract. The `audible` command can also belong to a different project, audible-cli; make sure you installed **audible-rs**.
 - **Your Decrypt Labs details.** The relay does not create these. If you do not have them, stop and get them from your provider; do not guess them or post them in an issue.
 
