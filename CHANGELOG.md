@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Load the config file on Windows when only the current user, SYSTEM and
+  Administrators have access to it. No Windows download is published.
 - Point the README, setup guide, troubleshooting page and release references at
   `v0.1.0-alpha.4`, use `check-config` in the setup steps, and record the test of
   the published file.

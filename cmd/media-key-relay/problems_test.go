@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -122,9 +123,7 @@ func TestConfigurationProblems(t *testing.T) {
 			if err := os.WriteFile(path, []byte(tc.body), 0600); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.Chmod(path, tc.mode); err != nil {
-				t.Fatal(err)
-			}
+			setAccess(t, path, tc.mode)
 			assertProblem(t, path, tc.want)
 		})
 	}
@@ -133,9 +132,12 @@ func TestConfigurationProblems(t *testing.T) {
 	if err := os.WriteFile(target, []byte(good), 0600); err != nil {
 		t.Fatal(err)
 	}
+	setAccess(t, target, 0600)
 	link := filepath.Join(dir, "link.json")
-	if err := os.Symlink(target, link); err != nil {
-		t.Fatal(err)
+	// Windows lets only some accounts create links.
+	linkError := os.Symlink(target, link)
+	if linkError != nil && runtime.GOOS != "windows" {
+		t.Fatal(linkError)
 	}
 	for name, tc := range map[string]struct {
 		path string
@@ -146,7 +148,12 @@ func TestConfigurationProblems(t *testing.T) {
 		"symlink":   {link, problemConfigSymlink},
 		"directory": {dir, problemConfigNotFile},
 	} {
-		t.Run(name, func(t *testing.T) { assertProblem(t, tc.path, tc.want) })
+		t.Run(name, func(t *testing.T) {
+			if name == "symlink" && linkError != nil {
+				t.Skip("this account cannot create links")
+			}
+			assertProblem(t, tc.path, tc.want)
+		})
 	}
 }
 

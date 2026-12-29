@@ -74,6 +74,7 @@ func newChild(t *testing.T, scenario string, config bool) *child {
 		if err := os.WriteFile(cfg, []byte(`{"api_key":"synthetic-credential","scheme":"ChromeCDM","service":"synthetic","service_certificate_b64":"Y2VydA==","get_cached_keys":true}`), 0600); err != nil {
 			t.Fatal(err)
 		}
+		setAccess(t, cfg, 0600)
 	}
 	cmd := exec.Command(os.Args[0], "-test.run=^TestHelperProcess$")
 	cmd.Env = append(os.Environ(), "HELPER_TEST_PROCESS=1", "HELPER_TEST_SCENARIO="+scenario, "HELPER_TEST_CALLS="+calls, "WIDEVINE_HELPER_CONFIG="+cfg)

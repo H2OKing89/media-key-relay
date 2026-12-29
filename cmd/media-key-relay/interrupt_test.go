@@ -19,6 +19,7 @@ func TestCancelledContextStopsProviderCall(t *testing.T) {
 	if err := os.WriteFile(cfg, []byte(`{"api_key":"synthetic-credential","scheme":"ChromeCDM","service":"synthetic","service_certificate_b64":"Y2VydA=="}`), 0600); err != nil {
 		t.Fatal(err)
 	}
+	setAccess(t, cfg, 0600)
 	t.Setenv("WIDEVINE_HELPER_CONFIG", cfg)
 	input := `{"version":1,"message":"check","data":{"api":"widevine"}}` + "\n" + startLine() + "\n" +
 		`{"version":1,"message":"license_response","data":{"license_b64":"bGljZW5zZQ=="}}` + "\n"

@@ -10,6 +10,8 @@ import (
 
 var errUnsafeConfig = errors.New("unsafe configuration file")
 
+const modeBitsArePermissions = true
+
 // openConfigSimple opens the configuration file once, without following a
 // final symlink and without blocking on a FIFO, then checks the descriptor it
 // actually opened: a regular file with no group or other permissions. Checking
