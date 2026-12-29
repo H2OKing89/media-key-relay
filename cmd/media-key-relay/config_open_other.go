@@ -7,11 +7,17 @@ import (
 	"os"
 )
 
-// configSupported is false where permission bits cannot express "private to
-// the owner" (Windows) or the descriptor semantics are missing. The relay
-// fails closed until an equivalent safe opener is implemented and tested.
-const configSupported = false
+// WINDOWS TEST BUILD ONLY - not for release. This does not check that the file
+// is private to its owner (no ACL check).
+const configSupported = true
 
-func openConfig(string) (*os.File, error) {
-	return nil, errors.New("configuration unsupported on this platform")
+func openConfig(path string) (*os.File, error) {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, errors.New("configuration must be a regular file")
+	}
+	return os.Open(path)
 }
